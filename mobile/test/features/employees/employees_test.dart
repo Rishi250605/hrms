@@ -273,4 +273,48 @@ void main() {
     expect(fakes.employees.deleted, ['e1']);
     expect(find.text('Employee deleted'), findsOneWidget);
   });
+
+  testWidgets('the director promotes an RM to OM and moves their drivers to another RM', (tester) async {
+    final fakes = Fakes(user: directorUser);
+    fakes.employees.employees.add(employeeListItemJson('rm1', 'Suresh Rao', category: 'OFFICE', role: 'REGIONAL_MANAGER'));
+    fakes.employees.reportsAfterPromotion = [person('e1', 'Ramesh Pawar'), person('e2', 'Vijay More')];
+    await _pump(tester, fakes);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('more.employees')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('employee.rm1')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('profile.hrActions')));
+    await tester.tap(find.byKey(const Key('profile.hrActions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile.promote')));
+    await tester.pumpAndSettle();
+
+    // Operational manager is offered first; pick who they report to and give a reason.
+    await tester.tap(find.byKey(const Key('promote.boss')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Asha Patil (NLS003)').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('promote.reason')), 'Annual review');
+    await tester.tap(find.byKey(const Key('promote.save')));
+    await tester.pumpAndSettle();
+
+    final body = fakes.employees.promotions['rm1']!;
+    expect(body.role, PromotionBodyRoleEnum.OPERATIONAL_MANAGER);
+    expect(body.reportingToEmployeeId, 'emp-rm');
+
+    // Their two drivers now need a new RM.
+    expect(find.text('Move their team'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reassign.REGIONAL_MANAGER')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Asha Patil (NLS003)').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reassign.move')));
+    await tester.pumpAndSettle();
+    expect(fakes.employees.jobChanges.keys, unorderedEquals(['e1', 'e2']));
+    expect(fakes.employees.jobChanges['e1']!.reportingToEmployeeId, 'emp-rm');
+    expect(find.text('Team moved to the new manager'), findsOneWidget);
+  });
 }

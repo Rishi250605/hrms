@@ -16,6 +16,7 @@ import '../../auth/domain/current_user.dart';
 import '../data/employees_repository.dart';
 import 'document_capture_sheet.dart';
 import 'employee_edit_screen.dart';
+import 'promotion_dialogs.dart';
 import 'providers/employees_providers.dart';
 
 class EmployeeProfileScreen extends StatelessWidget {
@@ -408,7 +409,24 @@ class _HrActions extends ConsumerWidget {
       onSelected: (action) async {
         final repo = ref.read(employeesRepositoryProvider);
         try {
-          if (action == 'job') {
+          if (action == 'promote') {
+            final body = await showDialog<PromotionBody>(context: context, builder: (_) => PromotionDialog(employee: employee));
+            if (body == null) return;
+            final result = await repo.promote(employee.id, body);
+            ref.invalidate(employeeDetailProvider(employee.id));
+            ref.invalidate(employeeListProvider);
+            if (!context.mounted) return;
+            showMessage(context, l10n.promoted);
+            if (result.reportsNeedingReassignment.isEmpty) return;
+            final summary = await showDialog<String>(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => ReassignReportsDialog(employee: result.employee, reports: result.reportsNeedingReassignment, effectiveFrom: body.effectiveFrom),
+            );
+            ref.invalidate(employeeListProvider);
+            if (summary != null && context.mounted) showMessage(context, summary);
+            return;
+          } else if (action == 'job') {
             final body = await showDialog<JobChangeBody>(
               context: context,
               builder: (_) => _JobChangeDialog(employee: employee),
@@ -427,7 +445,13 @@ class _HrActions extends ConsumerWidget {
           if (context.mounted) showFailure(context, err);
         }
       },
-      itemBuilder: (_) => [PopupMenuItem(value: 'job', child: Text(l10n.changeJob)), PopupMenuItem(value: 'exit', child: Text(l10n.recordExit))],
+      itemBuilder: (_) => [
+        // A login's role changes only through a promotion (RM ↔ OM ↔ HR; never the director).
+        if (employee.hasLogin && employee.role != null && employee.role != Role.DIRECTOR)
+          PopupMenuItem(key: const Key('profile.promote'), value: 'promote', child: Text(l10n.promoteTitle)),
+        PopupMenuItem(value: 'job', child: Text(l10n.changeJob)),
+        PopupMenuItem(value: 'exit', child: Text(l10n.recordExit)),
+      ],
       child: Chip(avatar: const Icon(Icons.more_horiz, size: 18), label: Text(l10n.moreActions)),
     );
   }

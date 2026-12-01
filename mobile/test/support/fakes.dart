@@ -403,7 +403,32 @@ class FakeEmployeesRepository with Unimplemented implements EmployeesRepository 
   @override
   Future<EmployeeDetail> get(String id) async {
     final e = employees.firstWhere((x) => x['id'] == id);
-    return EmployeeDetail.fromJson({...employeeDetailJson(id, e['fullName'] as String), 'status': e['status'], 'rejectionReason': e['rejectionReason']});
+    return EmployeeDetail.fromJson({
+      ...employeeDetailJson(id, e['fullName'] as String),
+      'status': e['status'],
+      'rejectionReason': e['rejectionReason'],
+      'role': e['role'],
+      'hasLogin': e['role'] != null,
+    });
+  }
+
+  final promotions = <String, PromotionBody>{};
+  final jobChanges = <String, JobChangeBody>{};
+
+  /// Reports left behind by a promotion (drivers who need a new RM).
+  List<Map<String, dynamic>> reportsAfterPromotion = [];
+
+  @override
+  Future<PromotionResult> promote(String id, PromotionBody body) async {
+    promotions[id] = body;
+    employees.firstWhere((x) => x['id'] == id)['role'] = body.role.value;
+    return PromotionResult.fromJson({'employee': (await get(id)).toJson(), 'reportsNeedingReassignment': reportsAfterPromotion});
+  }
+
+  @override
+  Future<EmployeeDetail> changeJob(String id, JobChangeBody body) async {
+    jobChanges[id] = body;
+    return EmployeeDetail.fromJson(employeeDetailJson(id, 'x'));
   }
 
   @override

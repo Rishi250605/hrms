@@ -1870,4 +1870,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get region => 'Region';
+
+  @override
+  String get promoteTitle => 'Promote / change role';
+
+  @override
+  String get newRole => 'New role';
+
+  @override
+  String get newReportingManager => 'Reports to';
+
+  @override
+  String get noManagersOfRole =>
+      'No active login with this role in the business unit';
+
+  @override
+  String get promoted => 'Role changed';
+
+  @override
+  String get reassignTitle => 'Move their team';
+
+  @override
+  String reassignIntro(int count, String name) {
+    return '$count people reported to $name and need a new manager.';
+  }
+
+  @override
+  String reassignNewManager(String role, String people) {
+    return 'New $role for $people';
+  }
+
+  @override
+  String get reassignLater => 'Later';
+
+  @override
+  String get reassignMove => 'Move';
+
+  @override
+  String get reassignReason => 'Reporting manager promoted';
+
+  @override
+  String reassignDone(int moved, int failed) {
+    return '$moved moved, $failed could not be moved (use Transfer / change job on their profile)';
+  }
+
+  @override
+  String get reassignAllDone => 'Team moved to the new manager';
 }

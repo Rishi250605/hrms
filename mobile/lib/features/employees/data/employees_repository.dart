@@ -116,6 +116,10 @@ class EmployeesRepository {
   Future<EmployeeDetail> changeJob(String id, JobChangeBody body) =>
       guardApi(() async => (await _employees.changeEmployeeJob(id: id, jobChangeBody: body)).data!);
 
+  /// Changes a login's role (promotion / demotion); returns the direct reports that now need a new manager.
+  Future<PromotionResult> promote(String id, PromotionBody body) =>
+      guardApi(() async => (await _employees.promoteEmployee(id: id, promotionBody: body)).data!);
+
   Future<EmployeeDetail> exit(String id, ExitBody body) => guardApi(() async => (await _employees.exitEmployee(id: id, exitBody: body)).data!);
 
   Future<List<DocumentItem>> documents(String employeeId) => guardApi(() async => (await _employees.listEmployeeDocuments(id: employeeId)).data!.items);

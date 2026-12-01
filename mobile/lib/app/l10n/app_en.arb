@@ -1118,5 +1118,21 @@
   "stateCode": "State code (2 letters, e.g. MH)",
   "baseDepot": "Base depot",
   "noDepotsForBu": "No depot in this business unit yet. Add one under More → Depots first.",
-  "region": "Region"
+  "region": "Region",
+  "promoteTitle": "Promote / change role",
+  "newRole": "New role",
+  "newReportingManager": "Reports to",
+  "noManagersOfRole": "No active login with this role in the business unit",
+  "promoted": "Role changed",
+  "reassignTitle": "Move their team",
+  "reassignIntro": "{count} people reported to {name} and need a new manager.",
+  "@reassignIntro": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "reassignNewManager": "New {role} for {people}",
+  "@reassignNewManager": {"placeholders": {"role": {"type": "String"}, "people": {"type": "String"}}},
+  "reassignLater": "Later",
+  "reassignMove": "Move",
+  "reassignReason": "Reporting manager promoted",
+  "reassignDone": "{moved} moved, {failed} could not be moved (use Transfer / change job on their profile)",
+  "@reassignDone": {"placeholders": {"moved": {"type": "int"}, "failed": {"type": "int"}}},
+  "reassignAllDone": "Team moved to the new manager"
 }

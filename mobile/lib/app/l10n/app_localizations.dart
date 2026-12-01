@@ -3375,6 +3375,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Region'**
   String get region;
+
+  /// No description provided for @promoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote / change role'**
+  String get promoteTitle;
+
+  /// No description provided for @newRole.
+  ///
+  /// In en, this message translates to:
+  /// **'New role'**
+  String get newRole;
+
+  /// No description provided for @newReportingManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports to'**
+  String get newReportingManager;
+
+  /// No description provided for @noManagersOfRole.
+  ///
+  /// In en, this message translates to:
+  /// **'No active login with this role in the business unit'**
+  String get noManagersOfRole;
+
+  /// No description provided for @promoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Role changed'**
+  String get promoted;
+
+  /// No description provided for @reassignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move their team'**
+  String get reassignTitle;
+
+  /// No description provided for @reassignIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people reported to {name} and need a new manager.'**
+  String reassignIntro(int count, String name);
+
+  /// No description provided for @reassignNewManager.
+  ///
+  /// In en, this message translates to:
+  /// **'New {role} for {people}'**
+  String reassignNewManager(String role, String people);
+
+  /// No description provided for @reassignLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get reassignLater;
+
+  /// No description provided for @reassignMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get reassignMove;
+
+  /// No description provided for @reassignReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting manager promoted'**
+  String get reassignReason;
+
+  /// No description provided for @reassignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{moved} moved, {failed} could not be moved (use Transfer / change job on their profile)'**
+  String reassignDone(int moved, int failed);
+
+  /// No description provided for @reassignAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Team moved to the new manager'**
+  String get reassignAllDone;
 }
 
 class _AppLocalizationsDelegate
