@@ -14,7 +14,7 @@ import type {
   ExpiringQuery,
   PresignBody,
 } from './documents.schemas.js';
-import type { BankDetailsBody, BusinessUnitsBody, EmployeeCreateBody, EmployeeListQuery, EmployeeUpdateBody, ExitBody, JobChangeBody, NextCodeQuery, PromotionBody } from './schemas.js';
+import type { BankDetailsBody, BusinessUnitsBody, EmployeeCreateBody, EmployeeListQuery, EmployeeRejectBody, EmployeeUpdateBody, ExitBody, JobChangeBody, NextCodeQuery, PromotionBody } from './schemas.js';
 import type { PhotoBody } from './schemas.photo.js';
 import * as service from './service.js';
 
@@ -36,6 +36,12 @@ export const create = (i: In<typeof EmployeeCreateBody, undefined, undefined>, r
 export const get = (i: In<undefined, undefined, typeof IdParams>, req: Request) => service.getEmployee(authUser(req), i.params.id);
 export const update = (i: In<typeof EmployeeUpdateBody, undefined, typeof IdParams>, req: Request) =>
   service.updateEmployee(authUser(req), i.params.id, i.body, contextOf(req));
+export const remove = async (i: In<undefined, undefined, typeof IdParams>, req: Request) => {
+  await service.deleteEmployee(authUser(req), i.params.id, contextOf(req));
+};
+export const approve = (i: In<undefined, undefined, typeof IdParams>, req: Request) => service.approveEmployee(authUser(req), i.params.id, contextOf(req));
+export const rejectEmployee = (i: In<typeof EmployeeRejectBody, undefined, typeof IdParams>, req: Request) =>
+  service.rejectEmployee(authUser(req), i.params.id, i.body, contextOf(req));
 export const changeJob = (i: In<typeof JobChangeBody, undefined, typeof IdParams>, req: Request) =>
   service.changeJob(authUser(req), i.params.id, i.body, contextOf(req));
 export const exit = (i: In<typeof ExitBody, undefined, typeof IdParams>, req: Request) => service.exitEmployee(authUser(req), i.params.id, i.body, contextOf(req));

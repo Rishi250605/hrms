@@ -24,7 +24,7 @@ class JobInput {
 
     this.grade,
 
-    required this.reportingToEmployeeId,
+    this.reportingToEmployeeId,
   });
 
   /// Must belong to the business unit
@@ -37,9 +37,13 @@ class JobInput {
   @JsonKey(name: r'grade', required: false, includeIfNull: false)
   final String? grade;
 
-  /// The regional manager (sharing the business unit)
-  @JsonKey(name: r'reportingToEmployeeId', required: true, includeIfNull: false)
-  final String reportingToEmployeeId;
+  /// The regional manager (sharing the business unit). Required for HR / director; a regional manager always adds to their own team.
+  @JsonKey(
+    name: r'reportingToEmployeeId',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? reportingToEmployeeId;
 
   @override
   bool operator ==(Object other) =>

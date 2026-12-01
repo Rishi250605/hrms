@@ -321,6 +321,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusSuspended => 'Suspended';
 
   @override
+  String get statusPendingApproval => 'Pending HR approval';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get addEmployeeTitle => 'Add employee';
+
+  @override
+  String employeeSubmitted(String name) {
+    return '$name sent to HR for approval';
+  }
+
+  @override
+  String get filterPendingApproval => 'Pending approval';
+
+  @override
+  String get filterRejected => 'Rejected';
+
+  @override
+  String get employeePendingNote =>
+      'Waiting for HR approval. Attendance, roster, leave and allowances open once approved.';
+
+  @override
+  String employeeRejectedNote(String reason) {
+    return 'Rejected by HR: $reason. Edit the details to send it again, or delete it.';
+  }
+
+  @override
+  String get approveEmployee => 'Approve';
+
+  @override
+  String get rejectEmployee => 'Reject';
+
+  @override
+  String get employeeApproved => 'Employee approved';
+
+  @override
+  String get employeeRejectedMsg => 'Employee rejected';
+
+  @override
+  String get editDetails => 'Edit details';
+
+  @override
+  String get editEmployeeTitle => 'Edit employee';
+
+  @override
+  String get deleteEmployee => 'Delete employee';
+
+  @override
+  String deleteEmployeeConfirm(String name) {
+    return 'Delete $name? Use this only for a record added by mistake. Someone who has worked here should be exited instead.';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get employeeDeleted => 'Employee deleted';
+
+  @override
+  String get altPhoneLabel => 'Alternate phone';
+
+  @override
   String get docDrivingLicence => 'Driving licence';
 
   @override

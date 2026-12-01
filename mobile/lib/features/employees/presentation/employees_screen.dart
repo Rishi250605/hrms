@@ -69,13 +69,36 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
-              for (final c in [null, ComplianceOverall.MISSING, ComplianceOverall.EXPIRED, ComplianceOverall.EXPIRING, ComplianceOverall.PENDING_VERIFICATION])
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  label: Text(l10n.filterAll),
+                  selected: filter.compliance == null && filter.status == null,
+                  onSelected: (_) {
+                    ref.read(employeeFilterControllerProvider.notifier)
+                      ..compliance(null)
+                      ..status(null);
+                  },
+                ),
+              ),
+              for (final c in [ComplianceOverall.MISSING, ComplianceOverall.EXPIRED, ComplianceOverall.EXPIRING, ComplianceOverall.PENDING_VERIFICATION])
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: ChoiceChip(
-                    label: Text(c == null ? l10n.filterAll : l10n.compliance(c)),
+                    label: Text(l10n.compliance(c)),
                     selected: filter.compliance == c,
-                    onSelected: (_) => ref.read(employeeFilterControllerProvider.notifier).compliance(c),
+                    onSelected: (on) => ref.read(employeeFilterControllerProvider.notifier).compliance(on ? c : null),
+                  ),
+                ),
+              // RM-added drivers / loadmen waiting for (or rejected by) HR.
+              for (final s in [EmployeeStatus.PENDING_APPROVAL, EmployeeStatus.REJECTED])
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    key: Key('employees.status.${s.name}'),
+                    label: Text(s == EmployeeStatus.PENDING_APPROVAL ? l10n.filterPendingApproval : l10n.filterRejected),
+                    selected: filter.status == s,
+                    onSelected: (on) => ref.read(employeeFilterControllerProvider.notifier).status(on ? s : null),
                   ),
                 ),
             ],
@@ -122,10 +145,11 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
       appBar: AppBar(
         title: Text(l10n.navEmployees),
         actions: [
-          if (user?.role == UserRole.hr)
+          // HR / director onboard directly; a regional manager adds to their team, pending HR approval.
+          if (user?.role == UserRole.hr || user?.role == UserRole.director || user?.role == UserRole.regionalManager)
             IconButton(
               key: const Key('employees.add'),
-              tooltip: l10n.onboardTitle,
+              tooltip: user?.role == UserRole.regionalManager ? l10n.addEmployeeTitle : l10n.onboardTitle,
               icon: const Icon(Icons.person_add_alt_1),
               onPressed: () => context.push(Routes.newEmployee),
             ),
@@ -167,7 +191,11 @@ class EmployeeTile extends StatelessWidget {
       leading: CircleAvatar(child: Text(e.fullName.isEmpty ? '?' : e.fullName[0])),
       title: Text(e.fullName),
       subtitle: Text([e.empCode, l10n.category(e.category), if (e.depot != null) e.depot!.code].join(' · ')),
-      trailing: trailing ?? StatusChip(label: l10n.compliance(e.compliance), tone: complianceTone(e.compliance)),
+      trailing:
+          trailing ??
+          (e.status == EmployeeStatus.PENDING_APPROVAL || e.status == EmployeeStatus.REJECTED
+              ? StatusChip(label: l10n.employeeStatus(e.status), tone: e.status == EmployeeStatus.REJECTED ? Tone.bad : Tone.warn)
+              : StatusChip(label: l10n.compliance(e.compliance), tone: complianceTone(e.compliance))),
     );
   }
 }

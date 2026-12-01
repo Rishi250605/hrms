@@ -191,4 +191,86 @@ void main() {
     expect(fakes.employees.rejected, {'q2': 'Photo is blurred'});
     expect(find.text('Nothing to verify. 🎉'), findsOneWidget);
   });
+
+  testWidgets('an RM adds a driver to their own team; it goes to HR for approval', (tester) async {
+    final fakes = Fakes(user: rmUser);
+    await _pump(tester, fakes);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('more.employees')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('employees.add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add employee'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('onboard.empCode')), 'nls901');
+    await tester.enterText(find.byKey(const Key('onboard.name')), 'Sunil Kale');
+    await tester.enterText(find.byKey(const Key('onboard.phone')), '98765 43211');
+    await tester.tap(find.byKey(const Key('onboard.next.0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboard.depot')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pune Depot (PUN) · NLS').last);
+    await tester.pumpAndSettle();
+    // No reporting-manager choice: the RM adds to their own team.
+    expect(find.byKey(const Key('onboard.reportsTo')), findsNothing);
+    await tester.tap(find.byKey(const Key('onboard.next.1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboard.next.2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboard.next.3')));
+    await tester.pumpAndSettle();
+
+    expect(fakes.employees.created.single.job.reportingToEmployeeId, isNull);
+    expect(find.text('Sunil Kale sent to HR for approval'), findsOneWidget);
+  });
+
+  testWidgets('HR approves or rejects an RM-added employee from the profile', (tester) async {
+    final fakes = Fakes(user: hrUser);
+    fakes.employees.employees.add({...employeeListItemJson('p1', 'Pending Driver'), 'status': 'PENDING_APPROVAL'});
+    await _pump(tester, fakes);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('more.employees')));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.widgetWithText(ChoiceChip, 'Missing'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('employees.status.PENDING_APPROVAL')));
+    await tester.pumpAndSettle();
+    expect(fakes.employees.listFilters.last.status, EmployeeStatus.PENDING_APPROVAL);
+    expect(find.byKey(const Key('employee.e1')), findsNothing);
+    await tester.tap(find.byKey(const Key('employee.p1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('profile.approvalBanner')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profile.reject')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('profile.rejectReason')), 'Wrong phone number');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile.rejectConfirm')));
+    await tester.pumpAndSettle();
+    expect(fakes.employees.rejectedEmployees, {'p1': 'Wrong phone number'});
+    expect(find.textContaining('Rejected by HR: Wrong phone number'), findsOneWidget);
+    // Only a pending record can be decided.
+    expect(find.byKey(const Key('profile.approve')), findsNothing);
+  });
+
+  testWidgets('HR deletes an employee record after confirming', (tester) async {
+    final fakes = Fakes(user: hrUser);
+    await _pump(tester, fakes);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('more.employees')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('employee.e1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile.delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile.deleteConfirm')));
+    await tester.pumpAndSettle();
+    expect(fakes.employees.deleted, ['e1']);
+    expect(find.text('Employee deleted'), findsOneWidget);
+  });
 }

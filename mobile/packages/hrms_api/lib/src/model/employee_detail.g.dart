@@ -43,6 +43,10 @@ abstract class _$EmployeeDetailCWProxy {
 
   EmployeeDetail exitReason(String? exitReason);
 
+  EmployeeDetail rejectionReason(String? rejectionReason);
+
+  EmployeeDetail approvedAt(DateTime? approvedAt);
+
   EmployeeDetail contractorName(String? contractorName);
 
   EmployeeDetail uan(String? uan);
@@ -94,6 +98,8 @@ abstract class _$EmployeeDetailCWProxy {
     String joiningDate,
     String? exitDate,
     String? exitReason,
+    String? rejectionReason,
+    DateTime? approvedAt,
     String? contractorName,
     String? uan,
     String? esicNo,
@@ -177,6 +183,14 @@ class _$EmployeeDetailCWProxyImpl implements _$EmployeeDetailCWProxy {
   EmployeeDetail exitReason(String? exitReason) => this(exitReason: exitReason);
 
   @override
+  EmployeeDetail rejectionReason(String? rejectionReason) =>
+      this(rejectionReason: rejectionReason);
+
+  @override
+  EmployeeDetail approvedAt(DateTime? approvedAt) =>
+      this(approvedAt: approvedAt);
+
+  @override
   EmployeeDetail contractorName(String? contractorName) =>
       this(contractorName: contractorName);
 
@@ -248,6 +262,8 @@ class _$EmployeeDetailCWProxyImpl implements _$EmployeeDetailCWProxy {
     Object? joiningDate = const $CopyWithPlaceholder(),
     Object? exitDate = const $CopyWithPlaceholder(),
     Object? exitReason = const $CopyWithPlaceholder(),
+    Object? rejectionReason = const $CopyWithPlaceholder(),
+    Object? approvedAt = const $CopyWithPlaceholder(),
     Object? contractorName = const $CopyWithPlaceholder(),
     Object? uan = const $CopyWithPlaceholder(),
     Object? esicNo = const $CopyWithPlaceholder(),
@@ -335,6 +351,14 @@ class _$EmployeeDetailCWProxyImpl implements _$EmployeeDetailCWProxy {
           ? _value.exitReason
           // ignore: cast_nullable_to_non_nullable
           : exitReason as String?,
+      rejectionReason: rejectionReason == const $CopyWithPlaceholder()
+          ? _value.rejectionReason
+          // ignore: cast_nullable_to_non_nullable
+          : rejectionReason as String?,
+      approvedAt: approvedAt == const $CopyWithPlaceholder()
+          ? _value.approvedAt
+          // ignore: cast_nullable_to_non_nullable
+          : approvedAt as DateTime?,
       contractorName: contractorName == const $CopyWithPlaceholder()
           ? _value.contractorName
           // ignore: cast_nullable_to_non_nullable
@@ -425,6 +449,8 @@ EmployeeDetail _$EmployeeDetailFromJson(
       'joiningDate',
       'exitDate',
       'exitReason',
+      'rejectionReason',
+      'approvedAt',
       'contractorName',
       'uan',
       'esicNo',
@@ -483,6 +509,11 @@ EmployeeDetail _$EmployeeDetailFromJson(
     joiningDate: $checkedConvert('joiningDate', (v) => v as String),
     exitDate: $checkedConvert('exitDate', (v) => v as String?),
     exitReason: $checkedConvert('exitReason', (v) => v as String?),
+    rejectionReason: $checkedConvert('rejectionReason', (v) => v as String?),
+    approvedAt: $checkedConvert(
+      'approvedAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
     contractorName: $checkedConvert('contractorName', (v) => v as String?),
     uan: $checkedConvert('uan', (v) => v as String?),
     esicNo: $checkedConvert('esicNo', (v) => v as String?),
@@ -543,6 +574,8 @@ Map<String, dynamic> _$EmployeeDetailToJson(EmployeeDetail instance) =>
       'joiningDate': instance.joiningDate,
       'exitDate': instance.exitDate,
       'exitReason': instance.exitReason,
+      'rejectionReason': instance.rejectionReason,
+      'approvedAt': instance.approvedAt?.toIso8601String(),
       'contractorName': instance.contractorName,
       'uan': instance.uan,
       'esicNo': instance.esicNo,
@@ -586,6 +619,8 @@ const _$EmployeeStatusEnumMap = {
   EmployeeStatus.ON_NOTICE: 'ON_NOTICE',
   EmployeeStatus.EXITED: 'EXITED',
   EmployeeStatus.SUSPENDED: 'SUSPENDED',
+  EmployeeStatus.PENDING_APPROVAL: 'PENDING_APPROVAL',
+  EmployeeStatus.REJECTED: 'REJECTED',
 };
 
 const _$GenderEnumMap = {

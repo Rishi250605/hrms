@@ -94,6 +94,8 @@ async function teamOf(db: Db, user: AuthUser, date: string, businessUnitIds: str
     where: {
       id: { in: ids },
       deletedAt: null,
+      // RM-added records count only once HR approves them.
+      status: { notIn: ['PENDING_APPROVAL', 'REJECTED'] },
       user: null,
       businessUnits: { some: { businessUnitId: { in: businessUnitIds } } },
       joiningDate: { lte: d },

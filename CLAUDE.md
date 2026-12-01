@@ -30,9 +30,9 @@ Phase 2 (PHASE-2-FEATURES.md §1, §11) — **hierarchy: Director → HR → Ope
 | Role (enum) | Main jobs |
 | --- | --- |
 | `DIRECTOR` | Everything in every business unit; user management (create logins, reset passwords, unlock, deactivate); approves HR self-attendance / leave; company dashboard |
-| `HR` | Approves OM attendance, leave/OD and allowances; notified of RM-level events; uploads payslips; manages driver/loadman records and promotions |
+| `HR` | Approves OM attendance, leave/OD and allowances; notified of RM-level events; uploads payslips; approves RM-added drivers/loadmen; manages driver/loadman records (edit, delete, exit) and promotions |
 | `OPERATIONAL_MANAGER` | Approves RM attendance, leave/OD and allowances; allots daily tasks to RMs; raises own allowances |
-| `REGIONAL_MANAGER` | Marks driver/loadman attendance; raises and approves their leave/OD; raises allowances for them and himself; completes daily tasks |
+| `REGIONAL_MANAGER` | Adds drivers/loadmen to their team (pending HR approval), edits / deletes them; marks their attendance; raises and approves their leave/OD; raises allowances for them and himself; completes daily tasks |
 
 **Business units:** NLS, BMS, MOD, AERO (seeded). Staff belong to exactly one BU, managers to one or more with one primary, the director to all. A manager's own records use the primary BU. Each depot belongs to one BU.
 
@@ -211,6 +211,12 @@ Phase 2 rules are specified in PHASE-2-FEATURES.md §1–§11 and built as summa
 - Every record carries `businessUnitId` (a manager's own records use their primary BU). Access needs the BU match **and** the hierarchy match per the §11 matrix (tested in `access/visibility-matrix.int.test.ts`).
 - Approver = the subject's reporting-to at submission; if inactive, any active user of that role sharing the BU, and the director is notified.
 
+### Driver / loadman records
+- An RM adds drivers / loadmen to their own team (`POST /employees`, reporting line forced to the RM): status `PENDING_APPROVAL`, HR of the BU notified (`EMPLOYEE_SUBMITTED`). HR / the director approve (→ `ACTIVE`) or reject with a reason (→ `REJECTED`; the RM edits to resubmit, or deletes). HR / the director still onboard directly (`ACTIVE`).
+- Pending / rejected people are listed (filter `status=`) but cannot be marked, rostered, given leave / allowances, paid, or alerted about documents.
+- Edit details: the RM (own drivers / loadmen; not status or PAN), HR (drivers / loadmen), the director (anyone). Job changes, bank details and exits stay HR / director.
+- Delete (`DELETE /employees/:id`, RM / HR / director): soft delete of a record added by mistake; the employee ID is freed (suffix `-DEL-…`). Refused (`409 EMPLOYEE_HAS_HISTORY`) once the person has attendance, leave, allowances, payslips or duties (exit them instead) and for logins (`EMPLOYEE_HAS_LOGIN`).
+
 ### Documents and rostering
 - Nightly job marks documents `EXPIRED` when `expiryDate < today` and alerts at 30, 15, 7 and 1 days before expiry (the employee's RM and the HR of their BU).
 - **An employee cannot be assigned to a duty on a date when any document required for their category is missing, unverified or expired on that date** (`409 DOCUMENT_INVALID`, spares suggested). Roster warnings (duty-hour cap, rest, weekly off) come from `Setting`.
@@ -247,8 +253,9 @@ GET    /me                                   POST/DELETE /me/devices
 GET/POST/PATCH      /users  POST /users/:id/reset-password | /unlock          (director; GET also HR, OM)
 GET/POST/PATCH      /business-units, /regions, /depots                        (writes: director)
 
-GET/POST            /employees  GET /employees/next-code?businessUnitId=      (scoped; writes HR / director)
-GET/PATCH           /employees/:id   POST /employees/:id/job-changes | /promotion | /business-units | /exit
+GET/POST            /employees  GET /employees/next-code?businessUnitId=      (scoped; create: RM → pending, HR / director → active)
+GET/PATCH/DELETE    /employees/:id   POST /employees/:id/approve | /reject (HR, director)
+POST                /employees/:id/job-changes | /promotion | /business-units | /exit
 GET/POST            /employees/:id/documents   POST /documents/:id/verify | /reject   POST /uploads/presign
 
 GET/POST/PATCH      /vehicles, /routes, /duty-templates   GET /roster   POST /duties, /duties/:id/assignments, /roster/copy
@@ -284,16 +291,16 @@ GET  /notifications   POST /notifications/:id/read | /read-all      GET/PUT /set
 - **All:** login (employee code + password, FleetHR logo), BU switcher (remembered per user), My Profile (with my performance rating and weekly values, except the director), notifications (bell + deep links).
 - **Regional manager:**
   - Tabs: Home, Attendance (Team bulk marking with offline queue + My attendance), Leave & OD, Allowances, More.
-  - More: Tasks (Allotted / Completed), Payslips, Reports, Employees, Roster.
+  - More: Tasks (Allotted / Completed), Payslips, Reports, Employees (add / edit / delete own drivers & loadmen; new ones wait for HR approval), Roster.
 - **Operational manager:**
   - Tabs: Home, Attendance (My attendance + Approvals of RMs), Leave & OD, Tasks (allot + follow by date), More.
   - More: Allowances (incl. batch approvals), Payslips, Reports, Employees, Roster, Fleet.
 - **HR:**
   - Tabs: Home, Attendance (mine + OM approvals), Leave & OD, Payslips (incl. bulk upload), More.
-  - More: Allowances (approvals + monthly totals), Tasks, Reports, Performance (rate RMs / OMs), Employees (onboarding), Verify documents, Roster, Fleet.
+  - More: Allowances (approvals + monthly totals), Tasks, Reports, Performance (rate RMs / OMs), Employees (onboarding, approve RM-added staff via the Pending approval filter, edit / delete), Verify documents, Roster, Fleet.
 - **Director:**
   - Tabs: Home (company dashboard per BU + quick links), Attendance (HR approvals), Reports, Users, More.
-  - More: everything else, read-only; Performance (rate anyone, enter weekly values, manage metrics).
+  - More: everything else, read-only, except Employees (approve, edit, delete) and Performance (rate anyone, enter weekly values, manage metrics).
 
 ---
 ## 10. Build plan and definition of done
@@ -409,3 +416,4 @@ Still open (all built as settings / `TODO(business)`, listed in docs/phase-2-sum
 - 2026-11-13 Android release signing: `mobile/android/key.properties` + `mobile/android/app/hrms-release.jks` (git-ignored, backed up out of band; release builds fall back to the debug key without them). AGP bumped to 9.1.1 (Flutter 3.50 minimum). Release APK: `flutter build apk --release --dart-define=API_BASE_URL=https://hrms-api-2sir.onrender.com/api/v1`.
 - 2026-11-25 App renamed **FleetHR** (launcher label, iOS / web / Windows names, `appTitle`); new logo in `mobile/assets/branding/logo.png` (contains the wordmark, shown on a white card on login / splash) and generated launcher icons. Package ids unchanged.
 - 2026-11-25 Performance (user request, narrows the "performance appraisal" non-goal): only login users (RM / OM / HR) are rated, 1–5 stars + optional comment, by HR or the director, kept as history; the director enters per-person weekly values for configurable metrics (`/performance-metrics`, seeded Mileage / Employee count / Maintenance). Visibility: self, HR in their BUs, director all (not via `DEPTH`: OM / RM see only themselves). Notifications `PERFORMANCE_RATED` / `PERFORMANCE_WEEK` open My Profile → performance.
+- 2026-11-30 Drivers / loadmen are added by their RM and approved by HR (user request): `EmployeeStatus` gained `PENDING_APPROVAL` and `REJECTED`; `Employee` gained `approvedById`, `approvedAt`, `rejectionReason` (migration `20261130100000_employee_approval`). RM, HR and the director may edit (RM: own staff, no status / PAN) and soft-delete staff records without history (`DELETE /employees/:id`); people with history are exited. HR / director direct onboarding stays (TODO(business): confirm whether HR should still onboard without an RM). Notifications `EMPLOYEE_SUBMITTED` / `EMPLOYEE_APPROVED` / `EMPLOYEE_REJECTED` open the profile.

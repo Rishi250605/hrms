@@ -130,6 +130,8 @@ Map<String, dynamic> employeeDetailJson(String id, String name, {String overall 
   'joiningDate': '2025-01-01',
   'exitDate': null,
   'exitReason': null,
+  'rejectionReason': null,
+  'approvedAt': null,
   'contractorName': null,
   'uan': null,
   'esicNo': null,
@@ -392,6 +394,7 @@ class FakeEmployeesRepository with Unimplemented implements EmployeesRepository 
         .where((e) => filter.compliance == null || e['compliance'] == filter.compliance!.value)
         .where((e) => filter.role == null || e['role'] == filter.role!.value)
         .where((e) => filter.staffOnly != true || e['role'] == null)
+        .where((e) => filter.status == null || e['status'] == filter.status!.value)
         .where((e) => filter.q.isEmpty || (e['fullName'] as String).toLowerCase().contains(filter.q.toLowerCase()))
         .toList();
     return EmployeePage.fromJson({'items': items, 'nextCursor': null});
@@ -400,7 +403,7 @@ class FakeEmployeesRepository with Unimplemented implements EmployeesRepository 
   @override
   Future<EmployeeDetail> get(String id) async {
     final e = employees.firstWhere((x) => x['id'] == id);
-    return EmployeeDetail.fromJson(employeeDetailJson(id, e['fullName'] as String));
+    return EmployeeDetail.fromJson({...employeeDetailJson(id, e['fullName'] as String), 'status': e['status'], 'rejectionReason': e['rejectionReason']});
   }
 
   @override
@@ -408,6 +411,45 @@ class FakeEmployeesRepository with Unimplemented implements EmployeesRepository 
     created.add(body);
     employees.add(employeeListItemJson('new', body.fullName));
     return EmployeeDetail.fromJson(employeeDetailJson('new', body.fullName));
+  }
+
+  final updates = <String, EmployeeUpdateBody>{};
+  final deleted = <String>[];
+  final approvedEmployees = <String>[];
+  final rejectedEmployees = <String, String>{};
+
+  void _setStatus(String id, String status, {String? reason}) {
+    final e = employees.firstWhere((x) => x['id'] == id);
+    e['status'] = status;
+    e['rejectionReason'] = reason;
+  }
+
+  @override
+  Future<EmployeeDetail> update(String id, EmployeeUpdateBody body) async {
+    updates[id] = body;
+    final e = employees.firstWhere((x) => x['id'] == id);
+    if (body.fullName != null) e['fullName'] = body.fullName;
+    return get(id);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleted.add(id);
+    employees.removeWhere((x) => x['id'] == id);
+  }
+
+  @override
+  Future<EmployeeDetail> approveEmployee(String id) async {
+    approvedEmployees.add(id);
+    _setStatus(id, 'ACTIVE');
+    return get(id);
+  }
+
+  @override
+  Future<EmployeeDetail> rejectEmployee(String id, String reason) async {
+    rejectedEmployees[id] = reason;
+    _setStatus(id, 'REJECTED', reason: reason);
+    return get(id);
   }
 
   @override

@@ -191,3 +191,19 @@ It also returns a `me` section: approvals waiting for me, my open / overdue task
   - spec wording.
 - **Android**: `RECORD_AUDIO` permission; Gradle heap lowered to 2 GB.
 - CLAUDE.md is updated throughout. The summary is in `docs/phase-2-summary.md`.
+
+## 2026-11-30 — Drivers / loadmen added by RMs, approved by HR
+
+- An RM adds drivers / loadmen to their own team. They start as `PENDING_APPROVAL`, and HR of the BU is notified.
+- HR / the director approve them (→ `ACTIVE`) or reject them with a reason (→ `REJECTED`). The RM fixes and resubmits a rejected record, or deletes it.
+- Unapproved people cannot be marked, rostered, given leave / allowances, paid, or sent document alerts.
+- RM / HR / director can edit details. The RM can edit only their own staff, and not status or PAN.
+- `DELETE /employees/:id` removes a record added by mistake: a soft delete that frees the employee ID. People with history must be exited instead.
+- Migration `20261130100000_employee_approval`.
+- Flutter:
+  - RM "Add employee" (no reporting-manager choice);
+  - Pending approval / Rejected filter chips;
+  - approval banner with Approve / Reject on the profile;
+  - Edit details screen;
+  - Delete with confirmation.
+- Checks: API lint, typecheck and unit tests green; Flutter analyze and all 49 tests green. The new integration tests (`employees.int.test.ts`, `access.int.test.ts`) were written but **not run**: the local test database login fails.

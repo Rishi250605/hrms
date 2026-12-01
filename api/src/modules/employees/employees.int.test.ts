@@ -47,8 +47,8 @@ describe('onboarding of drivers / loadmen (HR)', () => {
     expect((await request(app).get(`${api}/employees/${res.body.id}`).set(h.rm.headers)).status).toBe(200);
   });
 
-  it('refuses RMs/OMs, other BUs, wrong reporting lines and depots of another BU', async () => {
-    expect((await request(app).post(`${api}/employees`).set(h.rm.headers).send(body())).status).toBe(403);
+  it('refuses OMs, other BUs, wrong reporting lines and depots of another BU', async () => {
+    expect((await request(app).post(`${api}/employees`).set(h.om.headers).send(body())).status).toBe(403);
     expect((await request(app).post(`${api}/employees`).set(h.hr.headers).send(body({ businessUnitId: org.mod.id }))).status).toBe(403);
     const toOm = await request(app).post(`${api}/employees`).set(h.hr.headers).send(body({ job: { depotId: org.pune.id, designation: 'Driver', reportingToEmployeeId: h.om.employeeId } }));
     expect(toOm.body.error.code).toBe('INVALID_REPORTING_LINE');
@@ -62,6 +62,73 @@ describe('onboarding of drivers / loadmen (HR)', () => {
     expect((await request(app).get(`${api}/employees/${id}/bank-details`).set(h.hr.headers)).body).toEqual({ accountMasked: 'XXXXXXXX9012', ifsc: 'SBIN0001234' });
     expect(await prisma.auditLog.count({ where: { action: 'employee.bankDetails.read', entityId: id } })).toBe(1);
     expect((await request(app).get(`${api}/employees/${id}`).set(h.rm.headers)).body.hasBankDetails).toBe(false);
+  });
+});
+
+describe('drivers / loadmen added by an RM (HR approval)', () => {
+  const body = (o: Record<string, unknown> = {}) => ({
+    empCode: 'NLS300',
+    fullName: 'Team Driver',
+    phone: '98765 43211',
+    joiningDate: '2026-01-01',
+    category: 'DRIVER',
+    employmentType: 'PERMANENT',
+    businessUnitId: org.nls.id,
+    job: { depotId: org.pune.id, designation: 'Driver' },
+    ...o,
+  });
+  const add = async () => {
+    const res = await request(app).post(`${api}/employees`).set(h.rm.headers).send(body());
+    expect(res.status).toBe(201);
+    return res.body.id as string;
+  };
+
+  it('the RM adds to their own team as PENDING_APPROVAL; HR is notified and approves', async () => {
+    const id = await add();
+    const e = (await request(app).get(`${api}/employees/${id}`).set(h.rm.headers)).body;
+    expect(e).toMatchObject({ status: 'PENDING_APPROVAL', reportingTo: { employeeId: h.rm.employeeId } });
+    expect(await prisma.notification.count({ where: { recipientUserId: h.hr.user.id, type: 'EMPLOYEE_SUBMITTED' } })).toBe(1);
+    // Not markable until approved.
+    const team = await request(app).get(`${api}/attendance/team?date=${todayIst()}`).set(h.rm.headers);
+    expect(JSON.stringify(team.body)).not.toContain(id);
+    // The RM cannot approve; HR's queue shows it.
+    expect((await request(app).post(`${api}/employees/${id}/approve`).set(h.rm.headers)).status).toBe(403);
+    expect((await request(app).get(`${api}/employees?status=PENDING_APPROVAL`).set(h.hr.headers)).body.items.map((i: { id: string }) => i.id)).toEqual([id]);
+    const ok = await request(app).post(`${api}/employees/${id}/approve`).set(h.hr.headers);
+    expect(ok.body).toMatchObject({ status: 'ACTIVE' });
+    expect(ok.body.approvedAt).not.toBeNull();
+    expect(await prisma.notification.count({ where: { recipientUserId: h.rm.user.id, type: 'EMPLOYEE_APPROVED' } })).toBe(1);
+    expect((await request(app).post(`${api}/employees/${id}/approve`).set(h.hr.headers)).body.error.code).toBe('NOT_PENDING');
+  });
+
+  it('an RM cannot add to another RM’s team or a BU they are not in', async () => {
+    expect((await request(app).post(`${api}/employees`).set(h.rm.headers).send(body({ job: { depotId: org.pune.id, designation: 'Driver', reportingToEmployeeId: h.rm2.employeeId } }))).status).toBe(403);
+    expect((await request(app).post(`${api}/employees`).set(h.rm.headers).send(body({ businessUnitId: org.bms.id }))).status).toBe(403);
+  });
+
+  it('a rejected record is resubmitted when the RM fixes it', async () => {
+    const id = await add();
+    const rej = await request(app).post(`${api}/employees/${id}/reject`).set(h.hr.headers).send({ reason: 'Wrong phone' });
+    expect(rej.body).toMatchObject({ status: 'REJECTED', rejectionReason: 'Wrong phone' });
+    const fixed = await request(app).patch(`${api}/employees/${id}`).set(h.rm.headers).send({ phone: '98765 43299' });
+    expect(fixed.body).toMatchObject({ status: 'PENDING_APPROVAL', rejectionReason: null, phone: '+919876543299' });
+  });
+
+  it('RM / HR / director delete a record added by mistake and the ID is freed; people with history are exited instead', async () => {
+    const id = await add();
+    expect((await request(app).delete(`${api}/employees/${id}`).set(h.rm2.headers)).status).toBe(404);
+    expect((await request(app).delete(`${api}/employees/${id}`).set(h.om.headers)).status).toBe(403);
+    expect((await request(app).delete(`${api}/employees/${id}`).set(h.rm.headers)).status).toBe(204);
+    expect((await request(app).get(`${api}/employees/${id}`).set(h.hr.headers)).status).toBe(404);
+    expect(await prisma.auditLog.count({ where: { action: 'employee.delete', entityId: id } })).toBe(1);
+    expect((await request(app).post(`${api}/employees`).set(h.rm.headers).send(body())).status).toBe(201);
+
+    await prisma.attendanceMark.create({
+      data: { employeeId: h.d1.id, businessUnitId: org.nls.id, date: toDbDate(todayIst()), status: 'PRESENT', approvalState: 'APPROVED', source: 'MANAGER', markedById: h.rm.user.id, markedAt: new Date() },
+    });
+    expect((await request(app).delete(`${api}/employees/${h.d1.id}`).set(h.hr.headers)).body.error.code).toBe('EMPLOYEE_HAS_HISTORY');
+    expect((await request(app).delete(`${api}/employees/${h.d2.id}`).set(h.director.headers)).status).toBe(204);
+    expect((await request(app).delete(`${api}/employees/${h.rm2.employeeId}`).set(h.director.headers)).body.error.code).toBe('EMPLOYEE_HAS_LOGIN');
   });
 });
 

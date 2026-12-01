@@ -20,6 +20,7 @@ import 'package:hrms_api/src/model/employee_category.dart';
 import 'package:hrms_api/src/model/employee_create_body.dart';
 import 'package:hrms_api/src/model/employee_detail.dart';
 import 'package:hrms_api/src/model/employee_page.dart';
+import 'package:hrms_api/src/model/employee_reject_body.dart';
 import 'package:hrms_api/src/model/employee_status.dart';
 import 'package:hrms_api/src/model/employee_update_body.dart';
 import 'package:hrms_api/src/model/error_response.dart';
@@ -36,6 +37,88 @@ class EmployeesApi {
   final Dio _dio;
 
   const EmployeesApi(this._dio);
+
+  /// Approve an employee added by a regional manager (becomes ACTIVE)
+  /// Roles: HR, DIRECTOR.
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [EmployeeDetail] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<EmployeeDetail>> approveEmployee({
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/employees/{id}/approve'.replaceAll(
+      '{'
+      r'id'
+      '}',
+      id.toString(),
+    );
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    EmployeeDetail? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<EmployeeDetail, EmployeeDetail>(
+              rawData,
+              'EmployeeDetail',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<EmployeeDetail>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// Transfer / promote: close the open job row and start a new one
   /// Roles: HR, DIRECTOR.
@@ -137,7 +220,7 @@ class EmployeesApi {
   }
 
   /// Onboard an employee with their first job row
-  /// Roles: HR, DIRECTOR.
+  /// A regional manager adds drivers / loadmen to their own team; the record is PENDING_APPROVAL until HR approves it. HR / the director onboard directly (ACTIVE).  Roles: HR, DIRECTOR, REGIONAL_MANAGER.
   ///
   /// Parameters:
   /// * [employeeCreateBody]
@@ -325,6 +408,58 @@ class EmployeesApi {
       statusMessage: _response.statusMessage,
       extra: _response.extra,
     );
+  }
+
+  /// Remove an employee record added by mistake (soft delete; frees the employee ID)
+  /// HR / director, or the regional manager of the driver / loadman. People with attendance, leave, allowances, payslips or duties are exited instead.  Roles: HR, DIRECTOR, REGIONAL_MANAGER.
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteEmployee({
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/employees/{id}'.replaceAll(
+      '{'
+      r'id'
+      '}',
+      id.toString(),
+    );
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
   }
 
   /// Record an exit (last working day)
@@ -966,6 +1101,105 @@ class EmployeesApi {
     );
   }
 
+  /// Reject an employee added by a regional manager (the RM may fix and resubmit, or delete it)
+  /// Roles: HR, DIRECTOR.
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [employeeRejectBody]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [EmployeeDetail] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<EmployeeDetail>> rejectEmployee({
+    required String id,
+    required EmployeeRejectBody employeeRejectBody,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/employees/{id}/reject'.replaceAll(
+      '{'
+      r'id'
+      '}',
+      id.toString(),
+    );
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(employeeRejectBody);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    EmployeeDetail? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<EmployeeDetail, EmployeeDetail>(
+              rawData,
+              'EmployeeDetail',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<EmployeeDetail>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Set bank details (stored encrypted)
   /// Roles: HR, DIRECTOR.
   ///
@@ -1234,7 +1468,7 @@ class EmployeesApi {
   }
 
   /// Next free employee ID for a business unit (e.g. NLS014)
-  /// Roles: HR, DIRECTOR.
+  /// Roles: HR, DIRECTOR, REGIONAL_MANAGER.
   ///
   /// Parameters:
   /// * [businessUnitId]
@@ -1316,7 +1550,7 @@ class EmployeesApi {
   }
 
   /// Update personal details, or suspend / reinstate
-  /// Roles: HR, DIRECTOR.
+  /// HR / director: drivers / loadmen (director: anyone). A regional manager: their own drivers / loadmen, without status or PAN; editing a REJECTED record resubmits it to HR.  Roles: HR, DIRECTOR, REGIONAL_MANAGER.
   ///
   /// Parameters:
   /// * [id]

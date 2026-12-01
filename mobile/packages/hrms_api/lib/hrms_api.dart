@@ -125,6 +125,7 @@ export 'package:hrms_api/src/model/employee_detail.dart';
 export 'package:hrms_api/src/model/employee_job_item.dart';
 export 'package:hrms_api/src/model/employee_list_item.dart';
 export 'package:hrms_api/src/model/employee_page.dart';
+export 'package:hrms_api/src/model/employee_reject_body.dart';
 export 'package:hrms_api/src/model/employee_status.dart';
 export 'package:hrms_api/src/model/employee_update_body.dart';
 export 'package:hrms_api/src/model/employment_type.dart';

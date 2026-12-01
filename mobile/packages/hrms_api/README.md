@@ -102,9 +102,11 @@ Class | Method | HTTP request | Description
 [*DocumentsApi*](doc/DocumentsApi.md) | [**rejectDocument**](doc/DocumentsApi.md#rejectdocument) | **POST** /documents/{id}/reject | Reject a pending document (notifies whoever captured it)
 [*DocumentsApi*](doc/DocumentsApi.md) | [**setDocumentRequirements**](doc/DocumentsApi.md#setdocumentrequirements) | **PUT** /document-requirements/{category} | Replace the required documents of a category
 [*DocumentsApi*](doc/DocumentsApi.md) | [**verifyDocument**](doc/DocumentsApi.md#verifydocument) | **POST** /documents/{id}/verify | Verify a pending document
+[*EmployeesApi*](doc/EmployeesApi.md) | [**approveEmployee**](doc/EmployeesApi.md#approveemployee) | **POST** /employees/{id}/approve | Approve an employee added by a regional manager (becomes ACTIVE)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**changeEmployeeJob**](doc/EmployeesApi.md#changeemployeejob) | **POST** /employees/{id}/job-changes | Transfer / promote: close the open job row and start a new one
 [*EmployeesApi*](doc/EmployeesApi.md) | [**createEmployee**](doc/EmployeesApi.md#createemployee) | **POST** /employees | Onboard an employee with their first job row
 [*EmployeesApi*](doc/EmployeesApi.md) | [**createEmployeeDocument**](doc/EmployeesApi.md#createemployeedocument) | **POST** /employees/{id}/documents | Record a captured document (pending HR verification)
+[*EmployeesApi*](doc/EmployeesApi.md) | [**deleteEmployee**](doc/EmployeesApi.md#deleteemployee) | **DELETE** /employees/{id} | Remove an employee record added by mistake (soft delete; frees the employee ID)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**exitEmployee**](doc/EmployeesApi.md#exitemployee) | **POST** /employees/{id}/exit | Record an exit (last working day)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**getEmployee**](doc/EmployeesApi.md#getemployee) | **GET** /employees/{id} | Employee profile with job history and document compliance
 [*EmployeesApi*](doc/EmployeesApi.md) | [**getEmployeeBankDetails**](doc/EmployeesApi.md#getemployeebankdetails) | **GET** /employees/{id}/bank-details | Masked bank details (pay data, audited)
@@ -112,6 +114,7 @@ Class | Method | HTTP request | Description
 [*EmployeesApi*](doc/EmployeesApi.md) | [**listEmployeeDocuments**](doc/EmployeesApi.md#listemployeedocuments) | **GET** /employees/{id}/documents | An employee&#39;s documents
 [*EmployeesApi*](doc/EmployeesApi.md) | [**listEmployees**](doc/EmployeesApi.md#listemployees) | **GET** /employees | Employees in my scope
 [*EmployeesApi*](doc/EmployeesApi.md) | [**promoteEmployee**](doc/EmployeesApi.md#promoteemployee) | **POST** /employees/{id}/promotion | Change the role of a login (promotion) with its new reporting line
+[*EmployeesApi*](doc/EmployeesApi.md) | [**rejectEmployee**](doc/EmployeesApi.md#rejectemployee) | **POST** /employees/{id}/reject | Reject an employee added by a regional manager (the RM may fix and resubmit, or delete it)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**setEmployeeBankDetails**](doc/EmployeesApi.md#setemployeebankdetails) | **PUT** /employees/{id}/bank-details | Set bank details (stored encrypted)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**setEmployeeBusinessUnits**](doc/EmployeesApi.md#setemployeebusinessunits) | **PUT** /employees/{id}/business-units | Set business-unit membership (staff: exactly one; managers: one or more with a primary)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**setEmployeePhoto**](doc/EmployeesApi.md#setemployeephoto) | **PUT** /employees/{id}/photo | Attach an uploaded photo
@@ -293,6 +296,7 @@ Class | Method | HTTP request | Description
  - [EmployeeJobItem](doc/EmployeeJobItem.md)
  - [EmployeeListItem](doc/EmployeeListItem.md)
  - [EmployeePage](doc/EmployeePage.md)
+ - [EmployeeRejectBody](doc/EmployeeRejectBody.md)
  - [EmployeeStatus](doc/EmployeeStatus.md)
  - [EmployeeUpdateBody](doc/EmployeeUpdateBody.md)
  - [EmploymentType](doc/EmploymentType.md)

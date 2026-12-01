@@ -27,6 +27,8 @@ extension EnumLabels on AppLocalizations {
     EmployeeStatus.ON_NOTICE => statusOnNotice,
     EmployeeStatus.EXITED => statusExited,
     EmployeeStatus.SUSPENDED => statusSuspended,
+    EmployeeStatus.PENDING_APPROVAL => statusPendingApproval,
+    EmployeeStatus.REJECTED => statusRejected,
   };
 
   String documentType(DocumentType t) => switch (t) {

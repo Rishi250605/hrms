@@ -11,7 +11,7 @@ part 'employees_repository.g.dart';
 
 /// Filters of the employee list.
 class EmployeeFilter {
-  const EmployeeFilter({this.q = '', this.compliance, this.depotId, this.businessUnitId, this.role, this.staffOnly, this.reportingToEmployeeId});
+  const EmployeeFilter({this.q = '', this.compliance, this.depotId, this.businessUnitId, this.role, this.staffOnly, this.reportingToEmployeeId, this.status});
 
   final String q;
   final ComplianceOverall? compliance;
@@ -21,6 +21,9 @@ class EmployeeFilter {
   final bool? staffOnly;
   final String? reportingToEmployeeId;
 
+  /// null = everyone except EXITED (the API default).
+  final EmployeeStatus? status;
+
   EmployeeFilter copyWith({
     String? q,
     ComplianceOverall? compliance,
@@ -28,6 +31,8 @@ class EmployeeFilter {
     String? depotId,
     String? businessUnitId,
     bool clearBusinessUnit = false,
+    EmployeeStatus? status,
+    bool clearStatus = false,
   }) => EmployeeFilter(
     q: q ?? this.q,
     compliance: clearCompliance ? null : (compliance ?? this.compliance),
@@ -36,6 +41,7 @@ class EmployeeFilter {
     role: role,
     staffOnly: staffOnly,
     reportingToEmployeeId: reportingToEmployeeId,
+    status: clearStatus ? null : (status ?? this.status),
   );
 
   @override
@@ -47,10 +53,11 @@ class EmployeeFilter {
       other.businessUnitId == businessUnitId &&
       other.role == role &&
       other.staffOnly == staffOnly &&
-      other.reportingToEmployeeId == reportingToEmployeeId;
+      other.reportingToEmployeeId == reportingToEmployeeId &&
+      other.status == status;
 
   @override
-  int get hashCode => Object.hash(q, compliance, depotId, businessUnitId, role, staffOnly, reportingToEmployeeId);
+  int get hashCode => Object.hash(q, compliance, depotId, businessUnitId, role, staffOnly, reportingToEmployeeId, status);
 }
 
 /// A file picked on the device, ready to upload.
@@ -82,6 +89,7 @@ class EmployeesRepository {
       role: filter.role,
       staffOnly: filter.staffOnly,
       reportingToEmployeeId: filter.reportingToEmployeeId,
+      status: filter.status,
       cursor: cursor,
     );
     return res.data!;
@@ -90,6 +98,20 @@ class EmployeesRepository {
   Future<EmployeeDetail> get(String id) => guardApi(() async => (await _employees.getEmployee(id: id)).data!);
 
   Future<EmployeeDetail> create(EmployeeCreateBody body) => guardApi(() async => (await _employees.createEmployee(employeeCreateBody: body)).data!);
+
+  Future<EmployeeDetail> update(String id, EmployeeUpdateBody body) =>
+      guardApi(() async => (await _employees.updateEmployee(id: id, employeeUpdateBody: body)).data!);
+
+  /// Soft-deletes a record added by mistake (409 EMPLOYEE_HAS_HISTORY when the person must be exited instead).
+  Future<void> delete(String id) => guardApi(() async {
+    await _employees.deleteEmployee(id: id);
+  });
+
+  /// HR / director decide an employee a regional manager added.
+  Future<EmployeeDetail> approveEmployee(String id) => guardApi(() async => (await _employees.approveEmployee(id: id)).data!);
+
+  Future<EmployeeDetail> rejectEmployee(String id, String reason) =>
+      guardApi(() async => (await _employees.rejectEmployee(id: id, employeeRejectBody: EmployeeRejectBody(reason: reason))).data!);
 
   Future<EmployeeDetail> changeJob(String id, JobChangeBody body) =>
       guardApi(() async => (await _employees.changeEmployeeJob(id: id, jobChangeBody: body)).data!);

@@ -110,7 +110,10 @@ describe('user management (§11 last row)', () => {
     expect((await request(app).patch(`${api}/employees/${h.d1.id}`).set(h.hr.headers).send({ fullName: 'Driver Uno' })).status).toBe(200);
     expect((await request(app).patch(`${api}/employees/${h.rm.employeeId}`).set(h.hr.headers).send({ fullName: 'RM Uno' })).status).toBe(403);
     expect((await request(app).patch(`${api}/employees/${h.rm.employeeId}`).set(h.director.headers).send({ fullName: 'RM Uno' })).status).toBe(200);
-    expect((await request(app).patch(`${api}/employees/${h.d1.id}`).set(h.rm.headers).send({ fullName: 'x y' })).status).toBe(403);
+    // An RM edits their own drivers (not status / PAN), never another RM's or a manager.
+    expect((await request(app).patch(`${api}/employees/${h.d1.id}`).set(h.rm.headers).send({ fullName: 'x y' })).status).toBe(200);
+    expect((await request(app).patch(`${api}/employees/${h.d1.id}`).set(h.rm.headers).send({ status: 'SUSPENDED' })).status).toBe(403);
+    expect((await request(app).patch(`${api}/employees/${h.d3.id}`).set(h.rm.headers).send({ fullName: 'x y' })).status).toBe(404);
   });
 });
 

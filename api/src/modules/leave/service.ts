@@ -291,7 +291,9 @@ export async function createRequest(user: AuthUser, body: z.infer<typeof LeaveRe
     if (!isMyStaff && !isHrLike(user)) throw Errors.forbidden('You can raise leave only for yourself or for drivers / loadmen reporting to you');
     if (isHrLike(user) && LEVEL_RANK[subjectLevel] >= LEVEL_RANK[user.role]) throw Errors.forbidden('Raise it for yourself or for someone below you');
   }
-  if (subject.status === 'EXITED' || subject.status === 'SUSPENDED') throw Errors.conflict('EMPLOYEE_NOT_AVAILABLE', `The employee is ${subject.status.toLowerCase()}`);
+  if (['EXITED', 'SUSPENDED', 'PENDING_APPROVAL', 'REJECTED'].includes(subject.status)) {
+    throw Errors.conflict('EMPLOYEE_NOT_AVAILABLE', `The employee is ${subject.status.toLowerCase().replace('_', ' ')}`);
+  }
   if (body.toDate < body.fromDate) throw Errors.validation([{ path: ['toDate'], message: 'To date is before from date' }]);
   if (body.fromDate.slice(0, 4) !== body.toDate.slice(0, 4)) {
     // TODO(business): split leave across calendar years against both years' balances.

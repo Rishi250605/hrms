@@ -75,6 +75,7 @@ export async function attendanceReport(user: AuthUser, q: Query): Promise<Report
         // Director's own attendance is not tracked (assumption §13.1).
         { NOT: { user: { role: 'DIRECTOR' } } },
         { joiningDate: { lte: toDbDate(to) } },
+        { status: { notIn: ['PENDING_APPROVAL', 'REJECTED'] } },
         { OR: [{ exitDate: null }, { exitDate: { gte: toDbDate(from) } }] },
       ],
     },

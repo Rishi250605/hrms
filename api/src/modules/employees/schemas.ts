@@ -96,6 +96,8 @@ export const EmployeeDetail = registry.register(
     joiningDate: IsoDate,
     exitDate: IsoDate.nullable(),
     exitReason: z.string().nullable(),
+    rejectionReason: z.string().nullable().openapi({ description: 'Why HR rejected an RM-added employee (status REJECTED)' }),
+    approvedAt: z.string().datetime().nullable().openapi({ description: 'When HR / the director approved an RM-added employee' }),
     contractorName: z.string().nullable(),
     uan: z.string().nullable(),
     esicNo: z.string().nullable(),
@@ -134,11 +136,11 @@ export const JobInput = registry.register(
     depotId: z.uuid().openapi({ description: 'Must belong to the business unit' }),
     designation: z.string().trim().min(2).max(80),
     grade: z.string().trim().max(40).optional(),
-    reportingToEmployeeId: z.uuid().openapi({ description: 'The regional manager (sharing the business unit)' }),
+    reportingToEmployeeId: z.uuid().optional().openapi({ description: 'The regional manager (sharing the business unit). Required for HR / director; a regional manager always adds to their own team.' }),
   }),
 );
 
-/** Onboarding of non-login staff (drivers, loadmen, …) by HR / the director. Logins are created via POST /users. */
+/** Onboarding of non-login staff (drivers, loadmen, …). By an RM: pending HR approval; by HR / the director: active. Logins are created via POST /users. */
 export const EmployeeCreateBody = registry.register(
   'EmployeeCreateBody',
   z.object({
@@ -244,6 +246,8 @@ export const BusinessUnitsBody = registry.register(
 
 export const NextCodeQuery = z.object({ businessUnitId: z.uuid() });
 export const NextCodeResponse = registry.register('NextCodeResponse', z.object({ empCode: z.string() }));
+
+export const EmployeeRejectBody = registry.register('EmployeeRejectBody', z.object({ reason: z.string().trim().min(2).max(500) }));
 
 export const ExitBody = registry.register('ExitBody', z.object({ exitDate: IsoDate, reason: z.string().trim().min(2).max(500) }));
 

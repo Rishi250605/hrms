@@ -26,6 +26,8 @@ Name | Type | Description | Notes
 **joiningDate** | **String** | Calendar date (IST business date) | 
 **exitDate** | **String** | Calendar date (IST business date) | 
 **exitReason** | **String** |  | 
+**rejectionReason** | **String** | Why HR rejected an RM-added employee (status REJECTED) | 
+**approvedAt** | [**DateTime**](DateTime.md) | When HR / the director approved an RM-added employee | 
 **contractorName** | **String** |  | 
 **uan** | **String** |  | 
 **esicNo** | **String** |  | 

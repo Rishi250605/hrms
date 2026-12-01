@@ -9,9 +9,11 @@ All URIs are relative to */api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**approveEmployee**](EmployeesApi.md#approveemployee) | **POST** /employees/{id}/approve | Approve an employee added by a regional manager (becomes ACTIVE)
 [**changeEmployeeJob**](EmployeesApi.md#changeemployeejob) | **POST** /employees/{id}/job-changes | Transfer / promote: close the open job row and start a new one
 [**createEmployee**](EmployeesApi.md#createemployee) | **POST** /employees | Onboard an employee with their first job row
 [**createEmployeeDocument**](EmployeesApi.md#createemployeedocument) | **POST** /employees/{id}/documents | Record a captured document (pending HR verification)
+[**deleteEmployee**](EmployeesApi.md#deleteemployee) | **DELETE** /employees/{id} | Remove an employee record added by mistake (soft delete; frees the employee ID)
 [**exitEmployee**](EmployeesApi.md#exitemployee) | **POST** /employees/{id}/exit | Record an exit (last working day)
 [**getEmployee**](EmployeesApi.md#getemployee) | **GET** /employees/{id} | Employee profile with job history and document compliance
 [**getEmployeeBankDetails**](EmployeesApi.md#getemployeebankdetails) | **GET** /employees/{id}/bank-details | Masked bank details (pay data, audited)
@@ -19,12 +21,56 @@ Method | HTTP request | Description
 [**listEmployeeDocuments**](EmployeesApi.md#listemployeedocuments) | **GET** /employees/{id}/documents | An employee&#39;s documents
 [**listEmployees**](EmployeesApi.md#listemployees) | **GET** /employees | Employees in my scope
 [**promoteEmployee**](EmployeesApi.md#promoteemployee) | **POST** /employees/{id}/promotion | Change the role of a login (promotion) with its new reporting line
+[**rejectEmployee**](EmployeesApi.md#rejectemployee) | **POST** /employees/{id}/reject | Reject an employee added by a regional manager (the RM may fix and resubmit, or delete it)
 [**setEmployeeBankDetails**](EmployeesApi.md#setemployeebankdetails) | **PUT** /employees/{id}/bank-details | Set bank details (stored encrypted)
 [**setEmployeeBusinessUnits**](EmployeesApi.md#setemployeebusinessunits) | **PUT** /employees/{id}/business-units | Set business-unit membership (staff: exactly one; managers: one or more with a primary)
 [**setEmployeePhoto**](EmployeesApi.md#setemployeephoto) | **PUT** /employees/{id}/photo | Attach an uploaded photo
 [**suggestEmpCode**](EmployeesApi.md#suggestempcode) | **GET** /employees/next-code | Next free employee ID for a business unit (e.g. NLS014)
 [**updateEmployee**](EmployeesApi.md#updateemployee) | **PATCH** /employees/{id} | Update personal details, or suspend / reinstate
 
+
+# **approveEmployee**
+> EmployeeDetail approveEmployee(id)
+
+Approve an employee added by a regional manager (becomes ACTIVE)
+
+Roles: HR, DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getEmployeesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.approveEmployee(id);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling EmployeesApi->approveEmployee: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+[**EmployeeDetail**](EmployeeDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **changeEmployeeJob**
 > EmployeeDetail changeEmployeeJob(id, jobChangeBody)
@@ -76,7 +122,7 @@ Name | Type | Description  | Notes
 
 Onboard an employee with their first job row
 
-Roles: HR, DIRECTOR.
+A regional manager adds drivers / loadmen to their own team; the record is PENDING_APPROVAL until HR approves it. HR / the director onboard directly (ACTIVE).  Roles: HR, DIRECTOR, REGIONAL_MANAGER.
 
 ### Example
 ```dart
@@ -155,6 +201,48 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deleteEmployee**
+> deleteEmployee(id)
+
+Remove an employee record added by mistake (soft delete; frees the employee ID)
+
+HR / director, or the regional manager of the driver / loadman. People with attendance, leave, allowances, payslips or duties are exited instead.  Roles: HR, DIRECTOR, REGIONAL_MANAGER.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getEmployeesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.deleteEmployee(id);
+} on DioException catch (e) {
+    print('Exception when calling EmployeesApi->deleteEmployee: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -484,6 +572,51 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **rejectEmployee**
+> EmployeeDetail rejectEmployee(id, employeeRejectBody)
+
+Reject an employee added by a regional manager (the RM may fix and resubmit, or delete it)
+
+Roles: HR, DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getEmployeesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final EmployeeRejectBody employeeRejectBody = ; // EmployeeRejectBody | 
+
+try {
+    final response = api.rejectEmployee(id, employeeRejectBody);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling EmployeesApi->rejectEmployee: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **employeeRejectBody** | [**EmployeeRejectBody**](EmployeeRejectBody.md)|  | 
+
+### Return type
+
+[**EmployeeDetail**](EmployeeDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **setEmployeeBankDetails**
 > BankDetails setEmployeeBankDetails(id, bankDetailsBody)
 
@@ -623,7 +756,7 @@ void (empty response body)
 
 Next free employee ID for a business unit (e.g. NLS014)
 
-Roles: HR, DIRECTOR.
+Roles: HR, DIRECTOR, REGIONAL_MANAGER.
 
 ### Example
 ```dart
@@ -666,7 +799,7 @@ Name | Type | Description  | Notes
 
 Update personal details, or suspend / reinstate
 
-Roles: HR, DIRECTOR.
+HR / director: drivers / loadmen (director: anyone). A regional manager: their own drivers / loadmen, without status or PAN; editing a REJECTED record resubmits it to HR.  Roles: HR, DIRECTOR, REGIONAL_MANAGER.
 
 ### Example
 ```dart

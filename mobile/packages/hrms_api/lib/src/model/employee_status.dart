@@ -13,7 +13,11 @@ enum EmployeeStatus {
   @JsonValue(r'EXITED')
   EXITED(r'EXITED'),
   @JsonValue(r'SUSPENDED')
-  SUSPENDED(r'SUSPENDED');
+  SUSPENDED(r'SUSPENDED'),
+  @JsonValue(r'PENDING_APPROVAL')
+  PENDING_APPROVAL(r'PENDING_APPROVAL'),
+  @JsonValue(r'REJECTED')
+  REJECTED(r'REJECTED');
 
   const EmployeeStatus(this.value);
 

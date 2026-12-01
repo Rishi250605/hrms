@@ -11,3 +11,10 @@ export const EMPLOYEE_CATEGORIES = Object.values(EmployeeCategory);
 export const DEFAULT_DOCUMENT_REQUIREMENTS: Partial<Record<EmployeeCategory, DocumentType[]>> = {
   DRIVER: ['DRIVING_LICENCE', 'PSV_BADGE', 'MEDICAL_FITNESS'],
 };
+
+/**
+ * Employees an RM added that HR has not approved yet (or rejected). They are visible in the employee list
+ * but cannot be marked, rostered, paid or given leave / allowances until approved.
+ */
+export const UNAPPROVED_STATUSES = ['PENDING_APPROVAL', 'REJECTED'] as const;
+export const isUnapproved = (status: string) => (UNAPPROVED_STATUSES as readonly string[]).includes(status);

@@ -66,6 +66,10 @@ class EmployeeDetail {
 
     required this.exitReason,
 
+    required this.rejectionReason,
+
+    required this.approvedAt,
+
     required this.contractorName,
 
     required this.uan,
@@ -152,6 +156,14 @@ class EmployeeDetail {
   @JsonKey(name: r'exitReason', required: true, includeIfNull: true)
   final String? exitReason;
 
+  /// Why HR rejected an RM-added employee (status REJECTED)
+  @JsonKey(name: r'rejectionReason', required: true, includeIfNull: true)
+  final String? rejectionReason;
+
+  /// When HR / the director approved an RM-added employee
+  @JsonKey(name: r'approvedAt', required: true, includeIfNull: true)
+  final DateTime? approvedAt;
+
   @JsonKey(name: r'contractorName', required: true, includeIfNull: true)
   final String? contractorName;
 
@@ -216,6 +228,8 @@ class EmployeeDetail {
           other.joiningDate == joiningDate &&
           other.exitDate == exitDate &&
           other.exitReason == exitReason &&
+          other.rejectionReason == rejectionReason &&
+          other.approvedAt == approvedAt &&
           other.contractorName == contractorName &&
           other.uan == uan &&
           other.esicNo == esicNo &&
@@ -250,6 +264,8 @@ class EmployeeDetail {
       joiningDate.hashCode +
       (exitDate == null ? 0 : exitDate.hashCode) +
       (exitReason == null ? 0 : exitReason.hashCode) +
+      (rejectionReason == null ? 0 : rejectionReason.hashCode) +
+      (approvedAt == null ? 0 : approvedAt.hashCode) +
       (contractorName == null ? 0 : contractorName.hashCode) +
       (uan == null ? 0 : uan.hashCode) +
       (esicNo == null ? 0 : esicNo.hashCode) +

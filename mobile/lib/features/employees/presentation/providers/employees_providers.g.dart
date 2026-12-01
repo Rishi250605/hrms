@@ -42,7 +42,7 @@ final class EmployeeFilterControllerProvider
 }
 
 String _$employeeFilterControllerHash() =>
-    r'5828a61116776a0af94f32fafb2e83681e23a5b4';
+    r'105506e0b6d43e653f192d72a4c2d14a841aff38';
 
 abstract class _$EmployeeFilterController extends $Notifier<EmployeeFilter> {
   EmployeeFilter build();

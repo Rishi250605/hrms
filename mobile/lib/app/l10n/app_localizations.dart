@@ -688,6 +688,120 @@ abstract class AppLocalizations {
   /// **'Suspended'**
   String get statusSuspended;
 
+  /// No description provided for @statusPendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending HR approval'**
+  String get statusPendingApproval;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// No description provided for @addEmployeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add employee'**
+  String get addEmployeeTitle;
+
+  /// No description provided for @employeeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent to HR for approval'**
+  String employeeSubmitted(String name);
+
+  /// No description provided for @filterPendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending approval'**
+  String get filterPendingApproval;
+
+  /// No description provided for @filterRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get filterRejected;
+
+  /// No description provided for @employeePendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for HR approval. Attendance, roster, leave and allowances open once approved.'**
+  String get employeePendingNote;
+
+  /// No description provided for @employeeRejectedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by HR: {reason}. Edit the details to send it again, or delete it.'**
+  String employeeRejectedNote(String reason);
+
+  /// No description provided for @approveEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approveEmployee;
+
+  /// No description provided for @rejectEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get rejectEmployee;
+
+  /// No description provided for @employeeApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee approved'**
+  String get employeeApproved;
+
+  /// No description provided for @employeeRejectedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee rejected'**
+  String get employeeRejectedMsg;
+
+  /// No description provided for @editDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get editDetails;
+
+  /// No description provided for @editEmployeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit employee'**
+  String get editEmployeeTitle;
+
+  /// No description provided for @deleteEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete employee'**
+  String get deleteEmployee;
+
+  /// No description provided for @deleteEmployeeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? Use this only for a record added by mistake. Someone who has worked here should be exited instead.'**
+  String deleteEmployeeConfirm(String name);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @employeeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee deleted'**
+  String get employeeDeleted;
+
+  /// No description provided for @altPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate phone'**
+  String get altPhoneLabel;
+
   /// No description provided for @docDrivingLicence.
   ///
   /// In en, this message translates to:

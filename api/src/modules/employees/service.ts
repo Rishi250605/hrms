@@ -12,8 +12,10 @@ import { businessUnitsOf, descendantsOf, LEVEL_RANK, levelOf, nextLevelUp, valid
 import { employeeWhere, findEmployeeInScope, scopeFor } from '../access/scope.js';
 import { audit } from '../audit/service.js';
 import { revokeAllSessions } from '../auth/service.js';
+import { hrOf, notify, userIdOfEmployee } from '../notifications/service.js';
 import { membershipsOf, personRefs, setMemberships } from '../users/service.js';
 import { complianceFor } from './compliance.js';
+import { isUnapproved } from './constants.js';
 import type { ComplianceOverallT } from './compliance.js';
 import { assertEmpCodeFormat, suggestEmpCode } from './empcode.js';
 import type {
@@ -21,6 +23,7 @@ import type {
   BusinessUnitsBody,
   EmployeeCreateBody,
   EmployeeListQuery,
+  EmployeeRejectBody,
   EmployeeUpdateBody,
   ExitBody,
   JobChangeBody,
@@ -187,6 +190,8 @@ export async function employeeDetail(db: Db, user: Pick<AuthUser, 'role'>, id: s
     joiningDate: fromDbDate(e.joiningDate),
     exitDate: fromDbDateOrNull(e.exitDate),
     exitReason: e.exitReason,
+    rejectionReason: e.rejectionReason,
+    approvedAt: e.approvedAt?.toISOString() ?? null,
     contractorName: e.contractorName,
     uan: e.uan,
     esicNo: e.esicNo,
@@ -224,11 +229,20 @@ async function assertDepotInBusinessUnits(db: Db, depotId: string, businessUnitI
   return depot;
 }
 
-/** HR / director onboard non-login staff (§11 "User management: HR — driver/loadman records only"). */
+/**
+ * Onboarding of non-login staff (drivers, loadmen, …). A regional manager adds people to their own team and the
+ * record waits for HR approval (PENDING_APPROVAL); HR / the director onboard directly (ACTIVE).
+ */
 export async function createEmployee(user: AuthUser, body: z.infer<typeof EmployeeCreateBody>, ctx: RequestContext) {
   if (!user.businessUnitIds.includes(body.businessUnitId)) throw new AppError('FORBIDDEN_BUSINESS_UNIT', 403, 'You do not belong to this business unit');
+  const byRm = user.role === 'REGIONAL_MANAGER';
+  if (byRm && body.job.reportingToEmployeeId && body.job.reportingToEmployeeId !== user.employeeId) {
+    throw Errors.forbidden('Regional managers add employees to their own team only');
+  }
+  const reportingToEmployeeId = byRm ? user.employeeId : body.job.reportingToEmployeeId;
   await assertDepotInBusinessUnits(prisma, body.job.depotId, [body.businessUnitId]);
-  await validateReportingLine(prisma, { level: 'STAFF', businessUnitIds: [body.businessUnitId] }, body.job.reportingToEmployeeId);
+  await validateReportingLine(prisma, { level: 'STAFF', businessUnitIds: [body.businessUnitId] }, reportingToEmployeeId);
+  if (!reportingToEmployeeId) throw Errors.validation([{ path: ['job', 'reportingToEmployeeId'], message: 'Required' }]);
   if ((body.bankAccount === undefined) !== (body.ifsc === undefined)) throw Errors.validation([{ path: ['ifsc'], message: 'Bank account and IFSC go together' }]);
   if (body.employmentType === 'CONTRACT' && !body.contractorName) throw Errors.validation([{ path: ['contractorName'], message: 'Required for contract employees' }]);
 
@@ -255,6 +269,7 @@ export async function createEmployee(user: AuthUser, body: z.infer<typeof Employ
         bankAccountEncrypted: body.bankAccount ? encrypt(body.bankAccount) : null,
         bankAccountLast4: body.bankAccount ? body.bankAccount.slice(-4) : null,
         ifsc: body.ifsc ?? null,
+        status: byRm ? 'PENDING_APPROVAL' : 'ACTIVE',
         createdById: ctx.user?.id ?? null,
       },
     });
@@ -265,7 +280,7 @@ export async function createEmployee(user: AuthUser, body: z.infer<typeof Employ
         depotId: body.job.depotId,
         designation: body.job.designation,
         grade: body.job.grade ?? null,
-        reportingToEmployeeId: body.job.reportingToEmployeeId,
+        reportingToEmployeeId,
         effectiveFrom: toDbDate(body.joiningDate),
         changeReason: 'Joining',
         createdById: ctx.user?.id ?? null,
@@ -275,25 +290,52 @@ export async function createEmployee(user: AuthUser, body: z.infer<typeof Employ
     await audit.record(tx, ctx, { action: 'employeeJob.create', entityType: 'EmployeeJob', entityId: job.id, after: job });
     return employee.id;
   });
+  if (byRm) await notifyHrOfSubmission(user, id, body.businessUnitId, 'added');
   return employeeDetail(prisma, user, id);
 }
 
-/** HR may only manage non-login staff; the director manages everyone (§11). */
+async function notifyHrOfSubmission(user: AuthUser, id: string, businessUnitId: string, verb: 'added' | 'resubmitted') {
+  const e = await prisma.employee.findUniqueOrThrow({ where: { id }, select: { empCode: true, fullName: true, category: true } });
+  await notify(await hrOf(prisma, businessUnitId), {
+    type: 'EMPLOYEE_SUBMITTED',
+    title: 'New employee to approve',
+    body: `${user.name} ${verb} ${e.fullName} (${e.empCode}, ${e.category.toLowerCase().replace('_', ' ')})`,
+    entityType: 'EMPLOYEE',
+    entityId: id,
+    businessUnitId,
+  });
+}
+
+/**
+ * HR may only manage non-login staff; the director manages everyone (§11). A regional manager manages the
+ * drivers / loadmen of their own team (the employees scope, depth 1, already limits them to direct reports).
+ */
 async function assertCanManage(db: Db, user: AuthUser, employeeId: string) {
   if (user.role === 'DIRECTOR') return;
+  if (user.role === 'OPERATIONAL_MANAGER') throw Errors.forbidden('Operational managers cannot change employee records');
   if ((await levelOf(db, employeeId)) !== 'STAFF') throw Errors.forbidden('Only the director can change a manager’s record');
 }
 
 export async function updateEmployee(user: AuthUser, id: string, body: z.infer<typeof EmployeeUpdateBody>, ctx: RequestContext) {
   await findEmployeeInScope(prisma, user, id);
   await assertCanManage(prisma, user, id);
-  await prisma.$transaction(async (tx) => {
+  const byRm = user.role === 'REGIONAL_MANAGER';
+  if (byRm && (body.status !== undefined || body.pan !== undefined)) throw Errors.forbidden('Only HR can change status or PAN');
+  const resubmitted = await prisma.$transaction(async (tx) => {
     const before = await tx.employee.findUniqueOrThrow({ where: { id } });
+    if (byRm && before.status === 'EXITED') throw Errors.conflict('EMPLOYEE_EXITED', 'The employee has exited');
     if (body.status && (before.status === 'EXITED' || before.status === 'ON_NOTICE')) {
       throw Errors.conflict('EMPLOYEE_EXITING', 'Status of an exiting or exited employee cannot be changed here');
     }
+    if (body.status && isUnapproved(before.status)) throw Errors.conflict('EMPLOYEE_NOT_APPROVED', 'Approve or reject the employee instead');
     const { pan, dob, ...rest } = body;
     const data: Prisma.EmployeeUpdateInput = { ...rest };
+    // An RM fixing a rejected record sends it back to HR.
+    const resubmit = byRm && before.status === 'REJECTED';
+    if (resubmit) {
+      data.status = 'PENDING_APPROVAL';
+      data.rejectionReason = null;
+    }
     if (dob !== undefined) data.dob = dob ? toDbDate(dob) : null;
     if (pan !== undefined) {
       data.panEncrypted = pan ? encrypt(pan) : null;
@@ -301,8 +343,103 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
     }
     const after = await tx.employee.update({ where: { id }, data });
     await audit.record(tx, ctx, { action: 'employee.update', entityType: 'Employee', entityId: id, before, after });
+    return resubmit;
   });
+  if (resubmitted) await notifyHrOfSubmission(user, id, await primaryBuOf(id), 'resubmitted');
   return employeeDetail(prisma, user, id);
+}
+
+async function primaryBuOf(employeeId: string): Promise<string> {
+  const m = await prisma.employeeBusinessUnit.findFirst({ where: { employeeId, isPrimary: true }, select: { businessUnitId: true } });
+  if (!m) throw Errors.conflict('NO_BUSINESS_UNIT', 'The employee has no primary business unit');
+  return m.businessUnitId;
+}
+
+// ───────────────────────────── Approval of RM-added staff ─────────────────────────────
+
+export async function approveEmployee(user: AuthUser, id: string, ctx: RequestContext) {
+  return decideEmployee(user, id, 'APPROVE', null, ctx);
+}
+
+export async function rejectEmployee(user: AuthUser, id: string, body: z.infer<typeof EmployeeRejectBody>, ctx: RequestContext) {
+  return decideEmployee(user, id, 'REJECT', body.reason, ctx);
+}
+
+/** HR / director decide an RM-added employee: APPROVE makes it ACTIVE (markable, rosterable, payable). */
+async function decideEmployee(user: AuthUser, id: string, decision: 'APPROVE' | 'REJECT', reason: string | null, ctx: RequestContext) {
+  await findEmployeeInScope(prisma, user, id);
+  await assertCanManage(prisma, user, id);
+  const decided = await prisma.$transaction(async (tx) => {
+    await lockEmployee(tx, id);
+    const before = await tx.employee.findUniqueOrThrow({ where: { id } });
+    if (before.status !== 'PENDING_APPROVAL') {
+      throw Errors.conflict('NOT_PENDING', `The employee is ${before.status.toLowerCase().replace('_', ' ')}, not pending approval`);
+    }
+    const after = await tx.employee.update({
+      where: { id },
+      data:
+        decision === 'APPROVE'
+          ? { status: 'ACTIVE', approvedById: user.id, approvedAt: new Date(), rejectionReason: null }
+          : { status: 'REJECTED', rejectionReason: reason },
+    });
+    await audit.record(tx, ctx, { action: decision === 'APPROVE' ? 'employee.approve' : 'employee.reject', entityType: 'Employee', entityId: id, before, after });
+    return after;
+  });
+  const job = await prisma.employeeJob.findFirst({ where: { employeeId: id, effectiveTo: null }, select: { reportingToEmployeeId: true } });
+  await notify(
+    [await userIdOfEmployee(prisma, job?.reportingToEmployeeId), decided.createdById],
+    {
+      type: decision === 'APPROVE' ? 'EMPLOYEE_APPROVED' : 'EMPLOYEE_REJECTED',
+      title: decision === 'APPROVE' ? 'Employee approved' : 'Employee rejected',
+      body: `${decided.fullName} (${decided.empCode})${reason ? ` — ${reason}` : ''}`,
+      entityType: 'EMPLOYEE',
+      entityId: id,
+      businessUnitId: await primaryBuOf(id),
+    },
+    user.id,
+  );
+  return employeeDetail(prisma, user, id);
+}
+
+// ───────────────────────────── Delete ─────────────────────────────
+
+/**
+ * Removes (soft-deletes) a record added by mistake. People with attendance, leave, allowances, payslips or duties
+ * keep their history and leave through POST /employees/{id}/exit instead. The employee ID is freed for reuse.
+ */
+export async function deleteEmployee(user: AuthUser, id: string, ctx: RequestContext) {
+  await findEmployeeInScope(prisma, user, id);
+  await assertCanManage(prisma, user, id);
+  if (await prisma.user.findUnique({ where: { employeeId: id }, select: { id: true } })) {
+    throw Errors.conflict('EMPLOYEE_HAS_LOGIN', 'This person has a login; deactivate it in Users instead');
+  }
+  await prisma.$transaction(async (tx) => {
+    await lockEmployee(tx, id);
+    const where = { employeeId: id };
+    const [attendance, leave, allowances, payslips, duties] = await Promise.all([
+      tx.attendanceMark.count({ where }),
+      tx.leaveRequest.count({ where }),
+      tx.allowanceRequest.count({ where }),
+      tx.payslip.count({ where }),
+      tx.dutyAssignment.count({ where }),
+    ]);
+    if (attendance + leave + allowances + payslips + duties > 0) {
+      throw Errors.conflict('EMPLOYEE_HAS_HISTORY', 'This employee already has attendance, leave, allowance, payslip or duty records. Record an exit instead.', {
+        attendance,
+        leave,
+        allowances,
+        payslips,
+        duties,
+      });
+    }
+    const before = await tx.employee.findUniqueOrThrow({ where: { id } });
+    const after = await tx.employee.update({
+      where: { id },
+      // The suffix breaks the BU + digits pattern, so the code is free for the next onboarding.
+      data: { deletedAt: new Date(), empCode: `${before.empCode}-DEL-${id.slice(-8)}` },
+    });
+    await audit.record(tx, ctx, { action: 'employee.delete', entityType: 'Employee', entityId: id, before, after });
+  });
 }
 
 /** Serialises concurrent job changes for one employee. */

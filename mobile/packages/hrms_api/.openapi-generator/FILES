@@ -104,6 +104,7 @@ doc/EmployeeDetail.md
 doc/EmployeeJobItem.md
 doc/EmployeeListItem.md
 doc/EmployeePage.md
+doc/EmployeeRejectBody.md
 doc/EmployeeStatus.md
 doc/EmployeeUpdateBody.md
 doc/EmployeesApi.md
@@ -353,6 +354,7 @@ lib/src/model/employee_detail.dart
 lib/src/model/employee_job_item.dart
 lib/src/model/employee_list_item.dart
 lib/src/model/employee_page.dart
+lib/src/model/employee_reject_body.dart
 lib/src/model/employee_status.dart
 lib/src/model/employee_update_body.dart
 lib/src/model/employment_type.dart

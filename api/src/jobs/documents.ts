@@ -35,7 +35,7 @@ export async function runDocumentExpiry(now = new Date()): Promise<{ expired: nu
     where: {
       status: { in: ['VERIFIED', 'PENDING_VERIFICATION'] },
       expiryDate: { gte: toDbDate(today), lte: toDbDate(addDays(today, maxDays)) },
-      employee: { deletedAt: null, status: { not: 'EXITED' } },
+      employee: { deletedAt: null, status: { notIn: ['EXITED', 'PENDING_APPROVAL', 'REJECTED'] } },
     },
     include: {
       alerts: { select: { thresholdDays: true } },

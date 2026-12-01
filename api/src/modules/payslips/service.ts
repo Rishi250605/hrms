@@ -56,7 +56,7 @@ export async function uploadPayslips(user: AuthUser, period: string, files: Uplo
 
   // 2. Match employees (case-insensitive code) whose primary BU is one of HR's.
   const employees = await prisma.employee.findMany({
-    where: { deletedAt: null, OR: [...byCode.keys()].map((code) => ({ empCode: { equals: code, mode: 'insensitive' as const } })) },
+    where: { deletedAt: null, status: { notIn: ['PENDING_APPROVAL', 'REJECTED'] }, OR: [...byCode.keys()].map((code) => ({ empCode: { equals: code, mode: 'insensitive' as const } })) },
     select: { id: true, empCode: true, fullName: true, user: { select: { role: true } }, businessUnits: { where: { isPrimary: true }, select: { businessUnitId: true } } },
   });
   const byUpper = new Map(employees.map((e) => [e.empCode.toUpperCase(), e]));

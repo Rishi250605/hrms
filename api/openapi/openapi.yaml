@@ -356,6 +356,8 @@ components:
         - ON_NOTICE
         - EXITED
         - SUSPENDED
+        - PENDING_APPROVAL
+        - REJECTED
     Gender:
       type: string
       enum:
@@ -648,6 +650,15 @@ components:
         exitReason:
           type: string
           nullable: true
+        rejectionReason:
+          type: string
+          nullable: true
+          description: Why HR rejected an RM-added employee (status REJECTED)
+        approvedAt:
+          type: string
+          nullable: true
+          format: date-time
+          description: When HR / the director approved an RM-added employee
         contractorName:
           type: string
           nullable: true
@@ -707,6 +718,8 @@ components:
         - joiningDate
         - exitDate
         - exitReason
+        - rejectionReason
+        - approvedAt
         - contractorName
         - uan
         - esicNo
@@ -737,11 +750,10 @@ components:
         reportingToEmployeeId:
           type: string
           format: uuid
-          description: The regional manager (sharing the business unit)
+          description: The regional manager (sharing the business unit). Required for HR / director; a regional manager always adds to their own team.
       required:
         - depotId
         - designation
-        - reportingToEmployeeId
     EmployeeCreateBody:
       type: object
       properties:
@@ -968,6 +980,15 @@ components:
           type: string
       required:
         - empCode
+    EmployeeRejectBody:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 2
+          maxLength: 500
+      required:
+        - reason
     ExitBody:
       type: object
       properties:
@@ -5874,7 +5895,10 @@ paths:
     post:
       operationId: createEmployee
       summary: Onboard an employee with their first job row
-      description: "Roles: HR, DIRECTOR."
+      description: |-
+        A regional manager adds drivers / loadmen to their own team; the record is PENDING_APPROVAL until HR approves it. HR / the director onboard directly (ACTIVE).
+
+        Roles: HR, DIRECTOR, REGIONAL_MANAGER.
       tags:
         - Employees
       security:
@@ -5926,7 +5950,7 @@ paths:
     get:
       operationId: suggestEmpCode
       summary: Next free employee ID for a business unit (e.g. NLS014)
-      description: "Roles: HR, DIRECTOR."
+      description: "Roles: HR, DIRECTOR, REGIONAL_MANAGER."
       tags:
         - Employees
       security:
@@ -6134,7 +6158,10 @@ paths:
     patch:
       operationId: updateEmployee
       summary: Update personal details, or suspend / reinstate
-      description: "Roles: HR, DIRECTOR."
+      description: |-
+        HR / director: drivers / loadmen (director: anyone). A regional manager: their own drivers / loadmen, without status or PAN; editing a REJECTED record resubmits it to HR.
+
+        Roles: HR, DIRECTOR, REGIONAL_MANAGER.
       tags:
         - Employees
       security:
@@ -6172,6 +6199,110 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
+          description: Not allowed for this role / record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: EMPLOYEE_EXITING, EMPLOYEE_EXITED or EMPLOYEE_NOT_APPROVED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteEmployee
+      summary: Remove an employee record added by mistake (soft delete; frees the employee ID)
+      description: |-
+        HR / director, or the regional manager of the driver / loadman. People with attendance, leave, allowances, payslips or duties are exited instead.
+
+        Roles: HR, DIRECTOR, REGIONAL_MANAGER.
+      tags:
+        - Employees
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "204":
+          description: Removed
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: EMPLOYEE_HAS_HISTORY or EMPLOYEE_HAS_LOGIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /employees/{id}/approve:
+    post:
+      operationId: approveEmployee
+      summary: Approve an employee added by a regional manager (becomes ACTIVE)
+      description: "Roles: HR, DIRECTOR."
+      tags:
+        - Employees
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeDetail"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Role not permitted
           content:
             application/json:
@@ -6184,7 +6315,66 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
-          description: Employee is exiting (EMPLOYEE_EXITING)
+          description: Not pending (NOT_PENDING)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /employees/{id}/reject:
+    post:
+      operationId: rejectEmployee
+      summary: Reject an employee added by a regional manager (the RM may fix and resubmit, or delete it)
+      description: "Roles: HR, DIRECTOR."
+      tags:
+        - Employees
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeRejectBody"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeDetail"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Role not permitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Not pending (NOT_PENDING)
           content:
             application/json:
               schema:

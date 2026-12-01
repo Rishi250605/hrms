@@ -241,6 +241,10 @@ enum EmployeeStatus {
   ON_NOTICE
   EXITED
   SUSPENDED
+  /// Added by a regional manager; HR (or the director) must approve before the person can be marked, rostered or paid.
+  PENDING_APPROVAL
+  /// HR rejected the RM's submission (`rejectionReason`); an edit by the RM resubmits it.
+  REJECTED
 }
 
 enum Gender {
@@ -289,6 +293,10 @@ model Employee {
   updatedAt            DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdById          String?          @map("created_by_id") @db.Uuid
   deletedAt            DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  /// HR / director approval of an RM-added record (null for records HR / the director created directly).
+  approvedById         String?          @map("approved_by_id") @db.Uuid
+  approvedAt           DateTime?        @map("approved_at") @db.Timestamptz(3)
+  rejectionReason      String?          @map("rejection_reason")
 
   user          User?
   businessUnits EmployeeBusinessUnit[]

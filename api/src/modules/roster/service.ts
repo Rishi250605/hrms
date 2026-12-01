@@ -240,7 +240,9 @@ async function checkAssignment(
   const fail = (code: string, message: string, details?: unknown): AssignCheck => ({ error: Errors.conflict(code, message, details), warnings: [] });
 
   if (duty.status === 'CANCELLED' || duty.status === 'COMPLETED') return fail('DUTY_CLOSED', `The duty is ${duty.status.toLowerCase()}`);
-  if (employee.status === 'EXITED' || employee.status === 'SUSPENDED') return fail('EMPLOYEE_NOT_AVAILABLE', `The employee is ${employee.status.toLowerCase()}`);
+  if (['EXITED', 'SUSPENDED', 'PENDING_APPROVAL', 'REJECTED'].includes(employee.status)) {
+    return fail('EMPLOYEE_NOT_AVAILABLE', `The employee is ${employee.status.toLowerCase().replace('_', ' ')}`);
+  }
   const job = await getJobAsOf(employee.id, date, db);
   // TODO(business): may an employee be borrowed from another depot for a duty?
   if (!job || job.depotId !== duty.depotId) return fail('EMPLOYEE_NOT_IN_DEPOT', 'The employee does not work at this depot on that date');

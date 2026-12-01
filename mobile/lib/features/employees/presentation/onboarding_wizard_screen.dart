@@ -7,14 +7,17 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/router.dart';
 import '../../../core/format.dart';
 import '../../../core/labels.dart';
+import '../../../core/session.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/date_field.dart';
+import '../../auth/domain/current_user.dart';
 import '../../auth/domain/phone.dart';
 import '../data/employees_repository.dart';
 import 'providers/employees_providers.dart';
 
-/// HR onboarding (CLAUDE.md §9): personal → job → statutory & bank → review. Creates the employee and the
-/// first effective-dated job row in one call.
+/// Onboarding (CLAUDE.md §9): personal → job → statutory & bank → review. Creates the employee and the
+/// first effective-dated job row in one call. A regional manager adds to their own team (no reporting-manager
+/// choice) and the record waits for HR approval; HR / the director onboard directly.
 class OnboardingWizardScreen extends ConsumerStatefulWidget {
   const OnboardingWizardScreen({super.key});
 
@@ -55,6 +58,8 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
 
   String? _opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
+  bool get _byRm => ref.read(currentUserProvider)?.role == UserRole.regionalManager;
+
   String? get _businessUnitId => ref.read(onboardingDepotsProvider).value?.where((d) => d.id == _depotId).firstOrNull?.businessUnitId;
 
   EmployeeCreateBody _body() => EmployeeCreateBody(
@@ -75,7 +80,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     aadhaarLast4: _opt(_aadhaar),
     bankAccount: _opt(_bank),
     ifsc: _opt(_ifsc)?.toUpperCase(),
-    job: JobInput(depotId: _depotId!, designation: _designation.text.trim(), grade: _opt(_grade), reportingToEmployeeId: _reportingToEmployeeId ?? ''),
+    job: JobInput(depotId: _depotId!, designation: _designation.text.trim(), grade: _opt(_grade), reportingToEmployeeId: _byRm ? null : _reportingToEmployeeId),
   );
 
   Future<void> _submit() async {
@@ -84,7 +89,8 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       final created = await ref.read(employeesRepositoryProvider).create(_body());
       ref.invalidate(employeeListProvider);
       if (!mounted) return;
-      showMessage(context, AppLocalizations.of(context).employeeCreated(created.fullName));
+      final l10n = AppLocalizations.of(context);
+      showMessage(context, _byRm ? l10n.employeeSubmitted(created.fullName) : l10n.employeeCreated(created.fullName));
       context.pushReplacement(Routes.employee(created.id));
     } catch (err) {
       if (mounted) {
@@ -110,7 +116,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     String? pattern(String? v, RegExp re, String message) => (v ?? '').trim().isEmpty || re.hasMatch(v!.trim().toUpperCase()) ? null : message;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.onboardTitle)),
+      appBar: AppBar(title: Text(_byRm ? l10n.addEmployeeTitle : l10n.onboardTitle)),
       body: Stepper(
         key: const Key('onboard.stepper'),
         currentStep: _step,
@@ -286,7 +292,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
   Widget _jobFields(AppLocalizations l10n, String? Function(String?) required) {
     final depots = ref.watch(onboardingDepotsProvider);
     final bu = depots.value?.where((d) => d.id == _depotId).firstOrNull?.businessUnitId;
-    final managers = bu == null ? null : ref.watch(businessUnitRmsProvider(bu));
+    final managers = bu == null || _byRm ? null : ref.watch(businessUnitRmsProvider(bu));
     return Column(
       children: [
         DateField(key: const Key('onboard.joining'), label: l10n.joiningDate, value: _joining, onChanged: (v) => setState(() => _joining = v)),

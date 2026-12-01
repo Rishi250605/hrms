@@ -304,6 +304,8 @@ const _$EmployeeStatusEnumMap = {
   EmployeeStatus.ON_NOTICE: 'ON_NOTICE',
   EmployeeStatus.EXITED: 'EXITED',
   EmployeeStatus.SUSPENDED: 'SUSPENDED',
+  EmployeeStatus.PENDING_APPROVAL: 'PENDING_APPROVAL',
+  EmployeeStatus.REJECTED: 'REJECTED',
 };
 
 const _$ComplianceOverallEnumMap = {

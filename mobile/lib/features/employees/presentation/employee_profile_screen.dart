@@ -15,6 +15,7 @@ import '../../../core/widgets/status_chip.dart';
 import '../../auth/domain/current_user.dart';
 import '../data/employees_repository.dart';
 import 'document_capture_sheet.dart';
+import 'employee_edit_screen.dart';
 import 'providers/employees_providers.dart';
 
 class EmployeeProfileScreen extends StatelessWidget {
@@ -65,8 +66,73 @@ class _Profile extends ConsumerWidget {
     final e = employee;
     final docs = ref.watch(employeeDocumentsProvider(e.id));
     final isHr = user?.role == UserRole.hr;
-    final canRaise = user?.role == UserRole.operationalManager || user?.role == UserRole.regionalManager || isHr;
+    final isDirector = user?.role == UserRole.director;
+    final isRm = user?.role == UserRole.regionalManager;
+    final pending = e.status == EmployeeStatus.PENDING_APPROVAL;
+    final rejected = e.status == EmployeeStatus.REJECTED;
+    final approved = !pending && !rejected;
+    final canRaise = approved && (user?.role == UserRole.operationalManager || isRm || isHr);
     final active = e.status != EmployeeStatus.EXITED;
+    // Drivers / loadmen: their RM, HR or the director; managers: the director only (the API decides).
+    final canManage = isDirector || ((isHr || isRm) && e.role == null);
+    final canDecide = pending && (isHr || isDirector);
+
+    Future<void> run(Future<void> Function() action, String message) async {
+      try {
+        await action();
+        ref.invalidate(employeeDetailProvider(e.id));
+        ref.invalidate(employeeListProvider);
+        if (context.mounted) showMessage(context, message);
+      } catch (err) {
+        if (context.mounted) showFailure(context, err);
+      }
+    }
+
+    Future<void> reject() async {
+      final reason = await showDialog<String>(context: context, builder: (_) => const _ReasonDialog());
+      if (reason == null) return;
+      await run(() => ref.read(employeesRepositoryProvider).rejectEmployee(e.id, reason), l10n.employeeRejectedMsg);
+    }
+
+    Future<void> delete() async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.deleteEmployee),
+          content: Text(l10n.deleteEmployeeConfirm(e.fullName)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
+            TextButton(
+              key: const Key('profile.deleteConfirm'),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+              child: Text(l10n.delete),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      try {
+        await ref.read(employeesRepositoryProvider).delete(e.id);
+        ref.invalidate(employeeListProvider);
+        if (!context.mounted) return;
+        showMessage(context, l10n.employeeDeleted);
+        if (context.canPop()) context.pop();
+      } catch (err) {
+        if (context.mounted) showFailure(context, err);
+      }
+    }
+
+    Future<void> edit() async {
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => EmployeeEditScreen(employee: e, canSetPan: isHr || isDirector)),
+      );
+      if (saved == true) {
+        ref.invalidate(employeeDetailProvider(e.id));
+        ref.invalidate(employeeListProvider);
+        if (context.mounted) showMessage(context, l10n.saved);
+      }
+    }
 
     Future<void> capture() async {
       final saved = await showModalBottomSheet<bool>(
@@ -103,11 +169,66 @@ class _Profile extends ConsumerWidget {
             StatusChip(label: l10n.employeeStatus(e.status), tone: e.status == EmployeeStatus.ACTIVE ? Tone.good : Tone.warn),
           ],
         ),
+        if (pending || rejected) ...[
+          const SizedBox(height: 12),
+          Card(
+            key: const Key('profile.approvalBanner'),
+            color: rejected ? theme.colorScheme.errorContainer : theme.colorScheme.tertiaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(rejected ? l10n.employeeRejectedNote(e.rejectionReason ?? '-') : l10n.employeePendingNote),
+                  if (canDecide) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.icon(
+                            key: const Key('profile.approve'),
+                            onPressed: () => run(() => ref.read(employeesRepositoryProvider).approveEmployee(e.id), l10n.employeeApproved),
+                            icon: const Icon(Icons.check),
+                            label: Text(l10n.approveEmployee),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('profile.reject'),
+                            onPressed: reject,
+                            icon: const Icon(Icons.close),
+                            label: Text(l10n.rejectEmployee),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
+            if (active && canManage)
+              OutlinedButton.icon(
+                key: const Key('profile.edit'),
+                onPressed: edit,
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(l10n.editDetails),
+              ),
+            if (canManage && e.role == null)
+              OutlinedButton.icon(
+                key: const Key('profile.delete'),
+                onPressed: delete,
+                style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l10n.deleteEmployee),
+              ),
             if (active)
               FilledButton.tonalIcon(
                 key: const Key('profile.addDocument'),
@@ -127,7 +248,7 @@ class _Profile extends ConsumerWidget {
               icon: const Icon(Icons.call_outlined),
               label: Text(e.phone),
             ),
-            if (isHr && active) _HrActions(employee: e),
+            if ((isHr || isDirector) && active && approved) _HrActions(employee: e),
           ],
         ),
         const SizedBox(height: 16),
@@ -381,6 +502,48 @@ class _JobChangeDialogState extends ConsumerState<_JobChangeDialog> {
             );
           },
           child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks HR why an RM-added employee is rejected (the RM sees it).
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog();
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.rejectEmployee),
+      content: TextField(
+        key: const Key('profile.rejectReason'),
+        controller: _reason,
+        autofocus: true,
+        maxLines: 3,
+        decoration: InputDecoration(labelText: l10n.rejectReason),
+        onChanged: (_) => setState(() {}),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        TextButton(
+          key: const Key('profile.rejectConfirm'),
+          onPressed: _reason.text.trim().length < 2 ? null : () => Navigator.pop(context, _reason.text.trim()),
+          child: Text(l10n.reject),
         ),
       ],
     );

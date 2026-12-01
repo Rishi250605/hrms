@@ -87,6 +87,7 @@ import 'package:hrms_api/src/model/employee_detail.dart';
 import 'package:hrms_api/src/model/employee_job_item.dart';
 import 'package:hrms_api/src/model/employee_list_item.dart';
 import 'package:hrms_api/src/model/employee_page.dart';
+import 'package:hrms_api/src/model/employee_reject_body.dart';
 import 'package:hrms_api/src/model/employee_update_body.dart';
 import 'package:hrms_api/src/model/error_response.dart';
 import 'package:hrms_api/src/model/error_response_error.dart';
@@ -486,6 +487,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'EmployeePage':
       return EmployeePage.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'EmployeeRejectBody':
+      return EmployeeRejectBody.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'EmployeeStatus':
     case 'EmployeeUpdateBody':
       return EmployeeUpdateBody.fromJson(value as Map<String, dynamic>)

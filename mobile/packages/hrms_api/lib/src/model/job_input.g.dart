@@ -13,7 +13,7 @@ abstract class _$JobInputCWProxy {
 
   JobInput grade(String? grade);
 
-  JobInput reportingToEmployeeId(String reportingToEmployeeId);
+  JobInput reportingToEmployeeId(String? reportingToEmployeeId);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `JobInput(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -25,7 +25,7 @@ abstract class _$JobInputCWProxy {
     String depotId,
     String designation,
     String? grade,
-    String reportingToEmployeeId,
+    String? reportingToEmployeeId,
   });
 }
 
@@ -45,7 +45,7 @@ class _$JobInputCWProxyImpl implements _$JobInputCWProxy {
   JobInput grade(String? grade) => this(grade: grade);
 
   @override
-  JobInput reportingToEmployeeId(String reportingToEmployeeId) =>
+  JobInput reportingToEmployeeId(String? reportingToEmployeeId) =>
       this(reportingToEmployeeId: reportingToEmployeeId);
 
   @override
@@ -78,7 +78,7 @@ class _$JobInputCWProxyImpl implements _$JobInputCWProxy {
           reportingToEmployeeId == const $CopyWithPlaceholder()
           ? _value.reportingToEmployeeId
           // ignore: cast_nullable_to_non_nullable
-          : reportingToEmployeeId as String,
+          : reportingToEmployeeId as String?,
     );
   }
 }
@@ -95,17 +95,14 @@ extension $JobInputCopyWith on JobInput {
 
 JobInput _$JobInputFromJson(Map<String, dynamic> json) =>
     $checkedCreate('JobInput', json, ($checkedConvert) {
-      $checkKeys(
-        json,
-        requiredKeys: const ['depotId', 'designation', 'reportingToEmployeeId'],
-      );
+      $checkKeys(json, requiredKeys: const ['depotId', 'designation']);
       final val = JobInput(
         depotId: $checkedConvert('depotId', (v) => v as String),
         designation: $checkedConvert('designation', (v) => v as String),
         grade: $checkedConvert('grade', (v) => v as String?),
         reportingToEmployeeId: $checkedConvert(
           'reportingToEmployeeId',
-          (v) => v as String,
+          (v) => v as String?,
         ),
       );
       return val;
@@ -115,5 +112,5 @@ Map<String, dynamic> _$JobInputToJson(JobInput instance) => <String, dynamic>{
   'depotId': instance.depotId,
   'designation': instance.designation,
   'grade': ?instance.grade,
-  'reportingToEmployeeId': instance.reportingToEmployeeId,
+  'reportingToEmployeeId': ?instance.reportingToEmployeeId,
 };

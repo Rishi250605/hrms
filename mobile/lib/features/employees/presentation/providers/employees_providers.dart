@@ -14,6 +14,7 @@ class EmployeeFilterController extends _$EmployeeFilterController {
 
   void search(String q) => state = state.copyWith(q: q.trim());
   void compliance(ComplianceOverall? c) => state = c == null ? state.copyWith(clearCompliance: true) : state.copyWith(compliance: c);
+  void status(EmployeeStatus? s) => state = s == null ? state.copyWith(clearStatus: true) : state.copyWith(status: s);
 }
 
 class EmployeeListState {

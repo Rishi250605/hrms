@@ -134,6 +134,46 @@
   "statusOnNotice": "On notice",
   "statusExited": "Exited",
   "statusSuspended": "Suspended",
+  "statusPendingApproval": "Pending HR approval",
+  "statusRejected": "Rejected",
+  "addEmployeeTitle": "Add employee",
+  "employeeSubmitted": "{name} sent to HR for approval",
+  "@employeeSubmitted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterPendingApproval": "Pending approval",
+  "filterRejected": "Rejected",
+  "employeePendingNote": "Waiting for HR approval. Attendance, roster, leave and allowances open once approved.",
+  "employeeRejectedNote": "Rejected by HR: {reason}. Edit the details to send it again, or delete it.",
+  "@employeeRejectedNote": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "approveEmployee": "Approve",
+  "rejectEmployee": "Reject",
+  "employeeApproved": "Employee approved",
+  "employeeRejectedMsg": "Employee rejected",
+  "editDetails": "Edit details",
+  "editEmployeeTitle": "Edit employee",
+  "deleteEmployee": "Delete employee",
+  "deleteEmployeeConfirm": "Delete {name}? Use this only for a record added by mistake. Someone who has worked here should be exited instead.",
+  "@deleteEmployeeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete",
+  "employeeDeleted": "Employee deleted",
+  "altPhoneLabel": "Alternate phone",
   "docDrivingLicence": "Driving licence",
   "docPsvBadge": "PSV badge",
   "docMedical": "Medical fitness",

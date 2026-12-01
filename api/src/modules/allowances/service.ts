@@ -116,6 +116,8 @@ export async function createAllowance(user: AuthUser, body: z.infer<typeof Allow
       for (const b of others) {
         if (!direct.has(b) || (await levelOf(prisma, b)) !== 'STAFF') throw new AppError('FORBIDDEN', 403, 'You can raise allowances only for drivers and loadmen reporting to you', { employeeId: b });
       }
+      const unapproved = await prisma.employee.findFirst({ where: { id: { in: others }, status: { in: ['PENDING_APPROVAL', 'REJECTED'] } }, select: { id: true } });
+      if (unapproved) throw Errors.conflict('EMPLOYEE_NOT_AVAILABLE', 'The employee is not approved by HR yet', { employeeId: unapproved.id });
     }
   }
   const myBu = user.primaryBusinessUnitId ?? (await primaryBusinessUnitOf(prisma, user.employeeId));
