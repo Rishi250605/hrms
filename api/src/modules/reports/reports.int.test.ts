@@ -58,6 +58,8 @@ describe('attendance report (§9.1)', () => {
     expect(r.days).toEqual([from, yesterday, today]);
     const d1 = r.rows.find((x) => x.employee.employeeId === h.d1.id)!;
     expect(d1.codes).toEqual(['', 'P', 'A']);
+    const codes = (r.rows as unknown as { employee: { empCode: string } }[]).map((x) => x.employee.empCode);
+    expect(codes).toEqual([...codes].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })));
     expect(d1.summary).toMatchObject({ present: 1, absent: 1, notMarked: 1 });
     const self = r.rows.find((x) => x.employee.employeeId === h.rm.employeeId)!;
     expect(self.codes[2]).toBe('P*');

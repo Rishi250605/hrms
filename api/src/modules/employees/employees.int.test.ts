@@ -130,6 +130,19 @@ describe('drivers / loadmen added by an RM (HR approval)', () => {
     expect((await request(app).delete(`${api}/employees/${h.d2.id}`).set(h.director.headers)).status).toBe(204);
     expect((await request(app).delete(`${api}/employees/${h.rm2.employeeId}`).set(h.director.headers)).body.error.code).toBe('EMPLOYEE_HAS_LOGIN');
   });
+
+  it('only the director changes an Employee ID (BU prefix, unique)', async () => {
+    const id = h.d1.id;
+    expect((await request(app).patch(`${api}/employees/${id}`).set(h.hr.headers).send({ empCode: 'NLS901' })).status).toBe(403);
+    expect((await request(app).patch(`${api}/employees/${id}`).set(h.rm.headers).send({ empCode: 'NLS901' })).status).toBe(403);
+    const bad = await request(app).patch(`${api}/employees/${id}`).set(h.director.headers).send({ empCode: 'BMS901' });
+    expect(bad.body.error.code).toBe('INVALID_EMP_CODE');
+    const d2 = await prisma.employee.findUniqueOrThrow({ where: { id: h.d2.id }, select: { empCode: true } });
+    expect((await request(app).patch(`${api}/employees/${id}`).set(h.director.headers).send({ empCode: d2.empCode })).body.error.code).toBe('EMP_CODE_TAKEN');
+    const ok = await request(app).patch(`${api}/employees/${id}`).set(h.director.headers).send({ empCode: 'nls901' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.empCode).toBe('NLS901');
+  });
 });
 
 describe('effective-dated job history', () => {

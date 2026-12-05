@@ -320,6 +320,7 @@
   "stepStatutory": "Statutory and bank",
   "stepReview": "Review",
   "empCode": "Employee ID",
+  "empCodeEditHelper": "Business-unit code + digits, e.g. NLS001. For a manager this is also their login ID.",
   "fullName": "Full name",
   "categoryLabel": "Category",
   "dob": "Date of birth",

@@ -11,12 +11,16 @@ import '../data/employees_repository.dart';
 
 /// Edits an employee's personal and statutory details (PATCH /employees/{id}); only changed fields are sent.
 /// Regional managers edit their own drivers / loadmen (no PAN); a rejected record is resubmitted to HR on save.
+/// The director may also change the Employee ID.
 /// Job changes (depot, designation, reporting line) stay an effective-dated HR action on the profile.
 class EmployeeEditScreen extends ConsumerStatefulWidget {
-  const EmployeeEditScreen({super.key, required this.employee, required this.canSetPan});
+  const EmployeeEditScreen({super.key, required this.employee, required this.canSetPan, this.canEditEmpCode = false});
 
   final EmployeeDetail employee;
   final bool canSetPan;
+
+  /// Only the director may change an Employee ID (the API enforces it).
+  final bool canEditEmpCode;
 
   @override
   ConsumerState<EmployeeEditScreen> createState() => _EmployeeEditScreenState();
@@ -28,6 +32,7 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
 
   EmployeeDetail get e => widget.employee;
 
+  late final _empCode = TextEditingController(text: e.empCode);
   late final _name = TextEditingController(text: e.fullName);
   late final _phone = TextEditingController(text: _local(e.phone));
   late final _altPhone = TextEditingController(text: e.altPhone == null ? '' : _local(e.altPhone!));
@@ -46,7 +51,7 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _altPhone, _contractor, _uan, _esic, _aadhaar, _pan]) {
+    for (final c in [_empCode, _name, _phone, _altPhone, _contractor, _uan, _esic, _aadhaar, _pan]) {
       c.dispose();
     }
     super.dispose();
@@ -59,7 +64,9 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
     final alt = _opt(_altPhone) == null ? null : normalizeIndianMobile(_altPhone.text);
     final contractor = _employmentType == EmploymentType.CONTRACT ? _opt(_contractor) : null;
     final pan = _opt(_pan)?.toUpperCase();
+    final empCode = _empCode.text.trim().toUpperCase();
     return EmployeeUpdateBody(
+      empCode: widget.canEditEmpCode && empCode != e.empCode.toUpperCase() ? empCode : null,
       fullName: _name.text.trim() == e.fullName ? null : _name.text.trim(),
       phone: phone == e.phone ? null : phone,
       altPhone: alt == e.altPhone ? null : alt,
@@ -113,7 +120,18 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('${e.empCode} · ${l10n.employeeStatus(e.status)}', style: Theme.of(context).textTheme.bodySmall),
+            if (widget.canEditEmpCode) ...[
+              Text(l10n.employeeStatus(e.status), style: Theme.of(context).textTheme.bodySmall),
+              gap,
+              TextFormField(
+                key: const Key('editEmployee.empCode'),
+                controller: _empCode,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(labelText: l10n.empCode, helperText: l10n.empCodeEditHelper, helperMaxLines: 2),
+                validator: (v) => RegExp(r'^[A-Z]{2,8}\d{3,}$').hasMatch((v ?? '').trim().toUpperCase()) ? null : l10n.invalidValue,
+              ),
+            ] else
+              Text('${e.empCode} · ${l10n.employeeStatus(e.status)}', style: Theme.of(context).textTheme.bodySmall),
             gap,
             TextFormField(
               key: const Key('editEmployee.name'),

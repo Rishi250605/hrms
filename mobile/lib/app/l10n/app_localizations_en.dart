@@ -702,6 +702,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get empCode => 'Employee ID';
 
   @override
+  String get empCodeEditHelper =>
+      'Business-unit code + digits, e.g. NLS001. For a manager this is also their login ID.';
+
+  @override
   String get fullName => 'Full name';
 
   @override

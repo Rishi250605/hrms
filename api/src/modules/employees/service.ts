@@ -321,6 +321,7 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
   await assertCanManage(prisma, user, id);
   const byRm = user.role === 'REGIONAL_MANAGER';
   if (byRm && (body.status !== undefined || body.pan !== undefined)) throw Errors.forbidden('Only HR can change status or PAN');
+  if (body.empCode !== undefined && user.role !== 'DIRECTOR') throw Errors.forbidden('Only the director can change an Employee ID');
   const resubmitted = await prisma.$transaction(async (tx) => {
     const before = await tx.employee.findUniqueOrThrow({ where: { id } });
     if (byRm && before.status === 'EXITED') throw Errors.conflict('EMPLOYEE_EXITED', 'The employee has exited');
@@ -328,6 +329,10 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
       throw Errors.conflict('EMPLOYEE_EXITING', 'Status of an exiting or exited employee cannot be changed here');
     }
     if (body.status && isUnapproved(before.status)) throw Errors.conflict('EMPLOYEE_NOT_APPROVED', 'Approve or reject the employee instead');
+    if (body.empCode !== undefined && body.empCode !== before.empCode) {
+      const primary = await tx.employeeBusinessUnit.findFirst({ where: { employeeId: id, isPrimary: true }, select: { businessUnitId: true } });
+      await assertEmpCodeFormat(tx, body.empCode, primary?.businessUnitId ?? null, id);
+    }
     const { pan, dob, ...rest } = body;
     const data: Prisma.EmployeeUpdateInput = { ...rest };
     // An RM fixing a rejected record sends it back to HR.

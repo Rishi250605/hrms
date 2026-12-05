@@ -22,6 +22,8 @@ part 'employee_update_body.g.dart';
 class EmployeeUpdateBody {
   /// Returns a new [EmployeeUpdateBody] instance.
   EmployeeUpdateBody({
+    this.empCode,
+
     this.fullName,
 
     this.phone,
@@ -50,6 +52,10 @@ class EmployeeUpdateBody {
 
     this.status,
   });
+
+  /// Director only: change the Employee ID (BU code + digits; also the login ID of a manager)
+  @JsonKey(name: r'empCode', required: false, includeIfNull: false)
+  final String? empCode;
 
   @JsonKey(name: r'fullName', required: false, includeIfNull: false)
   final String? fullName;
@@ -101,6 +107,7 @@ class EmployeeUpdateBody {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is EmployeeUpdateBody &&
+          other.empCode == empCode &&
           other.fullName == fullName &&
           other.phone == phone &&
           other.altPhone == altPhone &&
@@ -118,6 +125,7 @@ class EmployeeUpdateBody {
 
   @override
   int get hashCode =>
+      empCode.hashCode +
       fullName.hashCode +
       phone.hashCode +
       altPhone.hashCode +

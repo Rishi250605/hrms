@@ -830,6 +830,10 @@ components:
     EmployeeUpdateBody:
       type: object
       properties:
+        empCode:
+          type: string
+          example: NLS001
+          description: "Director only: change the Employee ID (BU code + digits; also the login ID of a manager)"
         fullName:
           type: string
           minLength: 2

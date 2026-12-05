@@ -89,8 +89,10 @@ export async function attendanceReport(user: AuthUser, q: Query): Promise<Report
       user: { select: { role: true } },
       businessUnits: { where: { isPrimary: true }, select: { businessUnit: { select: { code: true } } } },
     },
-    orderBy: [{ fullName: 'asc' }, { empCode: 'asc' }],
+    orderBy: { empCode: 'asc' },
   });
+  // Rows (screen, xlsx, PDF) are listed by employee ID, numbers compared as numbers: NLS002 < NLS010 < NLS100 < NLS1000.
+  employees.sort((a, b) => a.empCode.localeCompare(b.empCode, 'en', { numeric: true, sensitivity: 'base' }));
 
   const marks = await prisma.attendanceMark.findMany({
     where: {

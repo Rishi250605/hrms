@@ -8,6 +8,7 @@ import 'package:hrms_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**empCode** | **String** | Director only: change the Employee ID (BU code + digits; also the login ID of a manager) | [optional] 
 **fullName** | **String** |  | [optional] 
 **phone** | **String** | E.164, or a 10-digit Indian mobile number | [optional] 
 **altPhone** | **String** | E.164, or a 10-digit Indian mobile number | [optional] 

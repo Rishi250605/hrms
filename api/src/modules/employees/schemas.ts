@@ -178,6 +178,9 @@ export const EmployeeCreateBody = registry.register(
 export const EmployeeUpdateBody = registry.register(
   'EmployeeUpdateBody',
   z.object({
+    empCode: EmpCodeSchema.optional().openapi({
+      description: 'Director only: change the Employee ID (BU code + digits; also the login ID of a manager)',
+    }),
     fullName: Name.optional(),
     phone: PhoneSchema.optional(),
     altPhone: PhoneSchema.nullable().optional(),

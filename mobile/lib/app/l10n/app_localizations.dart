@@ -1408,6 +1408,12 @@ abstract class AppLocalizations {
   /// **'Employee ID'**
   String get empCode;
 
+  /// No description provided for @empCodeEditHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Business-unit code + digits, e.g. NLS001. For a manager this is also their login ID.'**
+  String get empCodeEditHelper;
+
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:

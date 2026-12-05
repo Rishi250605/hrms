@@ -126,7 +126,7 @@ class _Profile extends ConsumerWidget {
 
     Future<void> edit() async {
       final saved = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => EmployeeEditScreen(employee: e, canSetPan: isHr || isDirector)),
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => EmployeeEditScreen(employee: e, canSetPan: isHr || isDirector, canEditEmpCode: isDirector)),
       );
       if (saved == true) {
         ref.invalidate(employeeDetailProvider(e.id));

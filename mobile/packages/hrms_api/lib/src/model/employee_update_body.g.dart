@@ -7,6 +7,8 @@ part of 'employee_update_body.dart';
 // **************************************************************************
 
 abstract class _$EmployeeUpdateBodyCWProxy {
+  EmployeeUpdateBody empCode(String? empCode);
+
   EmployeeUpdateBody fullName(String? fullName);
 
   EmployeeUpdateBody phone(String? phone);
@@ -42,6 +44,7 @@ abstract class _$EmployeeUpdateBodyCWProxy {
   /// EmployeeUpdateBody(...).copyWith(id: 12, name: "My name")
   /// ````
   EmployeeUpdateBody call({
+    String? empCode,
     String? fullName,
     String? phone,
     String? altPhone,
@@ -64,6 +67,9 @@ class _$EmployeeUpdateBodyCWProxyImpl implements _$EmployeeUpdateBodyCWProxy {
   const _$EmployeeUpdateBodyCWProxyImpl(this._value);
 
   final EmployeeUpdateBody _value;
+
+  @override
+  EmployeeUpdateBody empCode(String? empCode) => this(empCode: empCode);
 
   @override
   EmployeeUpdateBody fullName(String? fullName) => this(fullName: fullName);
@@ -121,6 +127,7 @@ class _$EmployeeUpdateBodyCWProxyImpl implements _$EmployeeUpdateBodyCWProxy {
   /// EmployeeUpdateBody(...).copyWith(id: 12, name: "My name")
   /// ````
   EmployeeUpdateBody call({
+    Object? empCode = const $CopyWithPlaceholder(),
     Object? fullName = const $CopyWithPlaceholder(),
     Object? phone = const $CopyWithPlaceholder(),
     Object? altPhone = const $CopyWithPlaceholder(),
@@ -137,6 +144,10 @@ class _$EmployeeUpdateBodyCWProxyImpl implements _$EmployeeUpdateBodyCWProxy {
     Object? status = const $CopyWithPlaceholder(),
   }) {
     return EmployeeUpdateBody(
+      empCode: empCode == const $CopyWithPlaceholder()
+          ? _value.empCode
+          // ignore: cast_nullable_to_non_nullable
+          : empCode as String?,
       fullName: fullName == const $CopyWithPlaceholder()
           ? _value.fullName
           // ignore: cast_nullable_to_non_nullable
@@ -211,6 +222,7 @@ extension $EmployeeUpdateBodyCopyWith on EmployeeUpdateBody {
 EmployeeUpdateBody _$EmployeeUpdateBodyFromJson(Map<String, dynamic> json) =>
     $checkedCreate('EmployeeUpdateBody', json, ($checkedConvert) {
       final val = EmployeeUpdateBody(
+        empCode: $checkedConvert('empCode', (v) => v as String?),
         fullName: $checkedConvert('fullName', (v) => v as String?),
         phone: $checkedConvert('phone', (v) => v as String?),
         altPhone: $checkedConvert('altPhone', (v) => v as String?),
@@ -246,6 +258,7 @@ EmployeeUpdateBody _$EmployeeUpdateBodyFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$EmployeeUpdateBodyToJson(EmployeeUpdateBody instance) =>
     <String, dynamic>{
+      'empCode': ?instance.empCode,
       'fullName': ?instance.fullName,
       'phone': ?instance.phone,
       'altPhone': ?instance.altPhone,
