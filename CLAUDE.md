@@ -225,6 +225,10 @@ Phase 2 rules are specified in PHASE-2-FEATURES.md §1–§11 and built as summa
 - RMs mark their drivers / loadmen (final, offline queue, idempotent by `clientMutationId`), editable until 23:59 IST the next day (`attendance.editWindowDays`); afterwards, or after approval, through a correction approved by the next role up.
 - RM / OM / HR self-mark → approved by their reporting manager (approve one, approve all, or reject with a reason). The director's attendance is not tracked.
 - Approved leave / OD writes `ON_LEAVE` / `HALF_DAY` / `ON_DUTY` marks (source SYSTEM).
+- The director may mark anyone (drivers / loadmen and RM / OM / HR) for any date up to today, bypassing the edit window (Attendance → Mark attendance): final (APPROVED), replaces an existing or pending mark, refused on days written from approved leave (`LEAVE_MARK`).
+
+### Birthdays and work anniversaries
+- From `Employee.dob` and `joiningDate` (1 year and more; Feb 29 → Feb 28 in non-leap years). The daily `celebrations` job notifies the person's reporting line, HR of their primary BU and the directors (`BIRTHDAY` / `WORK_ANNIVERSARY`, opens the profile) and wishes the person when they have a login (`*_WISH`); idempotent per day. Home shows a wish card for me and a "Celebrations today" card for the people I see (HR / director: their BUs; OM / RM: their tree).
 
 ### Leave / OD
 - RM raises for their drivers and approves in the same step (or saves as pending); managers raise for themselves and their reporting manager approves. Balances are deducted on approval (`leave.balanceEnforcement` BLOCK / WARN); cancelling an approved request restores the balance and removes the marks. Monthly accrual job per `LeavePolicy`.
@@ -262,6 +266,7 @@ GET/POST/PATCH      /vehicles, /routes, /duty-templates   GET /roster   POST /du
 
 GET  /attendance/team?date=   POST /attendance/team/bulk (RM, idempotent by clientMutationId)
 POST/GET /attendance/self     GET /attendance/approvals   POST /attendance/:id/approve | /reject, /attendance/approvals/bulk-approve
+GET  /attendance/director/day?date=   POST /attendance/director/bulk (director: anyone, any past date)
 GET  /attendance/marks        POST/GET /attendance/corrections   POST /attendance/corrections/:id/approve | /reject
 
 GET/POST /leave-requests?scope=mine|team|approvals|all   POST /leave-requests/:id/approve | /reject | /cancel
@@ -282,6 +287,7 @@ PUT  /performance/employees/:employeeId/weeks/:weekStart (director)
 
 GET  /reports/attendance   GET /reports/attendance/export?format=xlsx|pdf   GET /reports/dashboard?businessUnitId=
 GET  /notifications   POST /notifications/:id/read | /read-all      GET/PUT /settings
+GET  /celebrations/today (birthdays + work anniversaries: mine and the people I see)
 ```
 
 ---
@@ -299,7 +305,7 @@ GET  /notifications   POST /notifications/:id/read | /read-all      GET/PUT /set
   - Tabs: Home, Attendance (mine + OM approvals), Leave & OD, Payslips (incl. bulk upload), More.
   - More: Allowances (approvals + monthly totals), Tasks, Reports, Performance (rate RMs / OMs), Employees (onboarding, approve RM-added staff via the Pending approval filter, edit / delete, promote / change a manager's role and move their team), Verify documents, Roster, Fleet.
 - **Director:**
-  - Tabs: Home (company dashboard per BU + quick links), Attendance (HR approvals), Reports, Users, More.
+  - Tabs: Home (company dashboard per BU + quick links), Attendance (HR approvals + Mark attendance: anyone, any past date), Reports, Users, More.
   - More: everything else, read-only, except Employees (approve, edit, delete) and Performance (rate anyone, enter weekly values, manage metrics).
 
 ---
@@ -328,7 +334,7 @@ cp .env.example .env   # then fill in secrets; TEST_DATABASE_URL must differ fro
 npm i                  # also runs `prisma generate` (client → src/generated/prisma)
 npm run dev            # API with watch
 npm run worker         # BullMQ worker (needs Redis)
-npm run job -- document-expiry   # run jobs once without Redis, in order (also: employee-exits, leave-accrual, purge-expired-auth)
+npm run job -- document-expiry   # run jobs once without Redis, in order (also: employee-exits, leave-accrual, purge-expired-auth, celebrations)
 npm run build && npm start       # compiled API (dist/); npm run start:worker | npm run job:prod -- <names> for the worker / one-off jobs
 npm run db:migrate     # prisma migrate dev
 npm run db:deploy      # prisma migrate deploy
@@ -420,3 +426,4 @@ Still open (all built as settings / `TODO(business)`, listed in docs/phase-2-sum
 - 2026-12-01 Promotion in the app (user request): the profile's More menu has "Promote / change role" for logins (HR / director; RM ↔ OM ↔ HR) using the existing `POST /employees/:id/promotion`; afterwards the app lists `reportsNeedingReassignment` and moves them to a picked manager with one job change each (same effective date). No API change.
 - 2026-12-05 Employee ID edit (user request): only the director may change `empCode` via `PATCH /employees/:id` (BU prefix of the primary BU, unique case-insensitively; for a login it is also the sign-in ID). The edit screen shows the field to the director only.
 - 2026-12-05 Attendance report rows (screen, xlsx, PDF) are ordered by employee ID, number-aware (NLS002 < NLS010 < NLS1000), instead of by name (user request).
+- 2026-12-16 (user request) The director marks missed attendance for anyone, any past date (`/attendance/director/day`, `/attendance/director/bulk`; audit action `attendance.directorMark`); no edit window for the director. Birthdays / work anniversaries: `celebrations` module + daily job (in the nightly workflow), home widgets; ages are never returned. Editing an employee's name / phone now updates their login (and a user's phone edit updates the employee), so the app never shows a stale login name.

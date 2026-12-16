@@ -545,3 +545,147 @@ async function decideCorrection(user: AuthUser, id: string, decision: 'APPROVED'
 export const approveCorrection = (user: AuthUser, id: string, ctx: RequestContext) => decideCorrection(user, id, 'APPROVED', null, ctx);
 export const rejectCorrection = (user: AuthUser, id: string, reason: string, ctx: RequestContext) => decideCorrection(user, id, 'REJECTED', reason, ctx);
 
+
+// ───────────────────────────── Director: marking for anyone, any past date ─────────────────────────────
+
+/** Everyone the director may mark on `date`: active (approved) staff and RM / OM / HR logins of the BUs, never directors. */
+async function markableByDirector(db: Db, date: string, businessUnitIds: string[]) {
+  const d = toDbDate(date);
+  return db.employee.findMany({
+    where: {
+      deletedAt: null,
+      status: { notIn: ['PENDING_APPROVAL', 'REJECTED'] },
+      OR: [{ user: null }, { user: { role: { not: 'DIRECTOR' } } }],
+      businessUnits: { some: { businessUnitId: { in: businessUnitIds } } },
+      joiningDate: { lte: d },
+      AND: [{ OR: [{ exitDate: null }, { exitDate: { gte: d } }] }],
+    },
+    select: {
+      id: true,
+      empCode: true,
+      fullName: true,
+      category: true,
+      user: { select: { role: true } },
+      businessUnits: { include: { businessUnit: { select: { id: true, code: true, name: true } } }, orderBy: { isPrimary: 'desc' } },
+      jobs: { where: { effectiveFrom: { lte: d }, OR: [{ effectiveTo: null }, { effectiveTo: { gt: d } }] }, include: { depot: { select: { id: true, code: true, name: true } } } },
+    },
+    orderBy: { empCode: 'asc' },
+  });
+}
+
+/** The business unit a director's mark is filed under: the primary BU when it is in range, else the first match. */
+function markBusinessUnit<B extends { businessUnitId: string; isPrimary: boolean }>(e: { businessUnits: B[] }, businessUnitIds: string[]): B {
+  return (e.businessUnits.find((b) => b.isPrimary && businessUnitIds.includes(b.businessUnitId)) ?? e.businessUnits.find((b) => businessUnitIds.includes(b.businessUnitId)))!;
+}
+
+/**
+ * Director: the day sheet of every markable employee (drivers / loadmen and RM / OM / HR), for any date up to today.
+ * Used to fill in attendance an RM or a manager missed; there is no edit window for the director.
+ */
+export async function getDirectorDay(user: AuthUser, date: string, businessUnitId?: string) {
+  if (date > todayIst()) throw new AppError('FUTURE_DATE', 422, 'Attendance cannot be marked for a future date');
+  const bus = businessUnitsFor(user, businessUnitId);
+  const people = await markableByDirector(prisma, date, bus);
+  const ids = people.map((e) => e.id);
+  const d = toDbDate(date);
+  const [marks, leave] = await Promise.all([
+    prisma.attendanceMark.findMany({ where: { employeeId: { in: ids }, date: d }, include: markInclude }),
+    leaveOn(prisma, ids, date),
+  ]);
+  const markItems = new Map((await toMarkItems(prisma, user, marks)).map((m) => [m.employee.id, m]));
+  const rows = people.map((e) => {
+    const l = leave.get(e.id) ?? null;
+    const suggested: AttendanceStatus = l ? (l.kind === 'OD' ? 'ON_DUTY' : l.half ? 'HALF_DAY' : 'ON_LEAVE') : 'PRESENT';
+    return {
+      employee: { id: e.id, empCode: e.empCode, fullName: e.fullName, category: e.category, role: e.user?.role ?? null },
+      designation: e.jobs[0]?.designation ?? null,
+      depot: e.jobs[0]?.depot ?? null,
+      businessUnit: markBusinessUnit(e, bus).businessUnit,
+      duties: [],
+      leave: l ? { leaveRequestId: l.leaveRequestId, kind: l.kind, code: l.code, half: l.half } : null,
+      mark: markItems.get(e.id) ?? null,
+      suggestedStatus: suggested,
+    };
+  });
+  const marked = rows.filter((r) => r.mark).length;
+  const until = new Date(istInstant(addDays(todayIst(), 1), '00:00').getTime() - 1000);
+  return { date, editable: true, editableUntil: until.toISOString(), summary: { employees: rows.length, marked, pending: rows.length - marked }, rows };
+}
+
+/**
+ * Director marks anyone (drivers / loadmen and RM / OM / HR) for any date up to today, bypassing the edit window.
+ * The mark is final (APPROVED, decided by the director) and replaces an existing mark, including a pending
+ * self-mark; marks written from approved leave / OD are refused (LEAVE_MARK: cancel the leave instead).
+ * Same per-mark outcomes and idempotency as the RM bulk call.
+ */
+export async function bulkDirectorMark(user: AuthUser, body: z.infer<typeof BulkAttendanceBody>, ctx: RequestContext) {
+  const today = todayIst();
+  const peopleByDate = new Map<string, Map<string, string>>(); // date → employeeId → businessUnitId
+  for (const date of new Set(body.marks.map((m) => m.date))) {
+    if (date > today) {
+      peopleByDate.set(date, new Map());
+      continue;
+    }
+    const people = await markableByDirector(prisma, date, user.businessUnitIds);
+    peopleByDate.set(date, new Map(people.map((e) => [e.id, markBusinessUnit(e, user.businessUnitIds).businessUnitId])));
+  }
+
+  const results: BulkOutcome[] = [];
+  for (const m of body.marks) {
+    const base = { clientMutationId: m.clientMutationId, employeeId: m.employeeId, date: m.date };
+    const reject = (code: string, message: string): BulkOutcome => ({ ...base, outcome: 'REJECTED', error: { code, message } });
+    const replay = await prisma.attendanceMark.findUnique({ where: { clientMutationId: m.clientMutationId } });
+    if (replay) {
+      results.push(replay.employeeId === m.employeeId && fromDbDate(replay.date) === m.date ? { ...base, outcome: 'DUPLICATE', error: null } : reject('CLIENT_ID_REUSED', 'This clientMutationId was used for another mark'));
+      continue;
+    }
+    if (m.date > today) {
+      results.push(reject('FUTURE_DATE', 'Attendance cannot be marked for a future date'));
+      continue;
+    }
+    const businessUnitId = peopleByDate.get(m.date)!.get(m.employeeId);
+    if (!businessUnitId) {
+      results.push(reject('NOT_MARKABLE', 'This person cannot be marked on that date (not active, not in your business units, or not joined yet)'));
+      continue;
+    }
+    try {
+      await prisma.$transaction(async (tx) => {
+        const existing = await tx.attendanceMark.findUnique({ where: { employeeId_date: { employeeId: m.employeeId, date: toDbDate(m.date) } } });
+        if (existing?.leaveRequestId) throw new AppError('LEAVE_MARK', 409, 'This day comes from approved leave / OD; cancel the leave request instead');
+        await upsertMark(
+          tx,
+          {
+            employeeId: m.employeeId,
+            businessUnitId,
+            date: m.date,
+            status: m.status,
+            approvalState: 'APPROVED',
+            source: 'MANAGER',
+            note: m.note ?? null,
+            clientMutationId: m.clientMutationId,
+            markedById: user.id,
+            approver: null,
+            decidedById: user.id,
+          },
+          ctx,
+          'attendance.directorMark',
+        );
+      });
+      results.push({ ...base, outcome: 'APPLIED', error: null });
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        results.push({ ...base, outcome: 'DUPLICATE', error: null });
+      } else if (err instanceof AppError) {
+        results.push(reject(err.code, err.message));
+      } else {
+        throw err;
+      }
+    }
+  }
+  return {
+    applied: results.filter((r) => r.outcome === 'APPLIED').length,
+    duplicates: results.filter((r) => r.outcome === 'DUPLICATE').length,
+    rejected: results.filter((r) => r.outcome === 'REJECTED').length,
+    results,
+  };
+}

@@ -3459,6 +3459,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Team moved to the new manager'**
   String get reassignAllDone;
+
+  /// No description provided for @tabMarkAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark attendance'**
+  String get tabMarkAttendance;
+
+  /// No description provided for @searchNameOrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or employee ID'**
+  String get searchNameOrCode;
+
+  /// No description provided for @filterDriversLoadmen.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers & loadmen'**
+  String get filterDriversLoadmen;
+
+  /// No description provided for @filterManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'Managers'**
+  String get filterManagers;
+
+  /// No description provided for @directorNobodyToMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody to show for this date and filter.'**
+  String get directorNobodyToMark;
+
+  /// No description provided for @directorLeaveDay.
+  ///
+  /// In en, this message translates to:
+  /// **'from approved leave / OD'**
+  String get directorLeaveDay;
+
+  /// No description provided for @directorMarksPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'{applied} saved, {rejected} not accepted: {reason}'**
+  String directorMarksPartly(int applied, int rejected, String reason);
+
+  /// No description provided for @wishBirthdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy birthday, {name}!'**
+  String wishBirthdayTitle(String name);
+
+  /// No description provided for @wishBirthdayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishing you a wonderful year ahead. Have a great day!'**
+  String get wishBirthdayBody;
+
+  /// No description provided for @wishAnniversaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy work anniversary, {name}!'**
+  String wishAnniversaryTitle(String name);
+
+  /// No description provided for @wishAnniversaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year with us. Thank you, and here\'s to many more!} other{{years} years with us. Thank you, and here\'s to many more!}}'**
+  String wishAnniversaryBody(int years);
+
+  /// No description provided for @celebrationsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrations today'**
+  String get celebrationsToday;
+
+  /// No description provided for @celebrationBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get celebrationBirthday;
+
+  /// No description provided for @celebrationAnniversary.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1-year work anniversary} other{{years}-year work anniversary}}'**
+  String celebrationAnniversary(int years);
 }
 
 class _AppLocalizationsDelegate

@@ -22,6 +22,7 @@ String? notificationTarget(String? entityType, String? entityId) => switch (enti
   'EMPLOYEE' => entityId == null ? null : Routes.employee(entityId),
   'USER' => AppDestination.profile.path,
   'PERFORMANCE' => Routes.myPerformance,
+  'CELEBRATION' => AppDestination.home.path,
   _ => null,
 };
 

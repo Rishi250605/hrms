@@ -10,6 +10,7 @@ import '../../../core/widgets/bu_switcher.dart';
 import '../../auth/domain/current_user.dart';
 import '../data/attendance_repository.dart';
 import 'approvals_tab.dart';
+import 'director_mark_tab.dart';
 import 'self_tab.dart';
 import 'team_tab.dart';
 
@@ -27,6 +28,19 @@ class AttendanceDate extends _$AttendanceDate {
 Future<TeamAttendanceDay> teamAttendance(Ref ref, String date) =>
     ref.watch(attendanceRepositoryProvider).team(date, businessUnitId: ref.watch(selectedBusinessUnitProvider));
 
+/// Director's marking date: yesterday by default (the usual missed day).
+@Riverpod(keepAlive: true)
+class DirectorAttendanceDate extends _$DirectorAttendanceDate {
+  @override
+  String build() => addDaysIso(todayIso(), -1);
+
+  void set(String date) => state = date;
+}
+
+@riverpod
+Future<TeamAttendanceDay> directorAttendance(Ref ref, String date) =>
+    ref.watch(attendanceRepositoryProvider).directorDay(date, businessUnitId: ref.watch(selectedBusinessUnitProvider));
+
 /// My own marks of the last 31 days.
 @riverpod
 Future<List<AttendanceMarkItem>> myAttendance(Ref ref) {
@@ -43,14 +57,15 @@ Future<({List<AttendanceMarkItem> marks, List<CorrectionItem> corrections})> att
   return (marks: results[0] as List<AttendanceMarkItem>, corrections: results[1] as List<CorrectionItem>);
 }
 
-enum AttendanceTab { team, mine, approvals }
+enum AttendanceTab { team, mine, approvals, directorMark }
 
 /// Which tabs a role gets (PHASE-2-FEATURES §4): RMs mark their team and themselves; OM / HR mark
-/// themselves and approve their reports; the director only approves (own attendance not tracked, §13.1).
+/// themselves and approve their reports; the director approves HR and fills in anyone's missed days (own
+/// attendance not tracked, §13.1).
 List<AttendanceTab> attendanceTabsFor(UserRole role) => switch (role) {
   UserRole.regionalManager => const [AttendanceTab.team, AttendanceTab.mine],
   UserRole.operationalManager || UserRole.hr => const [AttendanceTab.mine, AttendanceTab.approvals],
-  UserRole.director => const [AttendanceTab.approvals],
+  UserRole.director => const [AttendanceTab.approvals, AttendanceTab.directorMark],
 };
 
 class AttendanceScreen extends ConsumerWidget {
@@ -66,11 +81,13 @@ class AttendanceScreen extends ConsumerWidget {
       AttendanceTab.team => l10n.tabTeam,
       AttendanceTab.mine => l10n.tabMyAttendance,
       AttendanceTab.approvals => l10n.tabApprovals,
+      AttendanceTab.directorMark => l10n.tabMarkAttendance,
     };
     Widget body(AttendanceTab t) => switch (t) {
       AttendanceTab.team => const TeamAttendanceTab(),
       AttendanceTab.mine => const SelfAttendanceTab(),
       AttendanceTab.approvals => const AttendanceApprovalsTab(),
+      AttendanceTab.directorMark => const DirectorMarkTab(),
     };
     return DefaultTabController(
       length: tabs.length,

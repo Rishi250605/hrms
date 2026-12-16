@@ -137,3 +137,35 @@ describe('corrections and read-only views', () => {
     expect((await request(app).get(q).set(h.director.headers)).body.items).toHaveLength(2);
   });
 });
+
+describe('director marks missed attendance for anyone, any past date', () => {
+  it('lists staff and managers of the BU (no directors) and marks them past the edit window', async () => {
+    const old = addDays(today, -10);
+    const day = await request(app).get(`${api}/attendance/director/day?date=${old}&businessUnitId=${org.nls.id}`).set(h.director.headers);
+    expect(day.status).toBe(200);
+    const ids = day.body.rows.map((r: { employee: { id: string } }) => r.employee.id);
+    expect(ids).toEqual(expect.arrayContaining([h.d1.id, h.l1.id, h.rm.employeeId, h.om.employeeId, h.hr.employeeId]));
+    expect(ids).not.toContain(h.director.employeeId);
+    expect(ids).not.toContain(h.d5.id);
+    expect((await request(app).get(`${api}/attendance/director/day?date=${old}`).set(h.hr.headers)).status).toBe(403);
+    expect((await request(app).post(`${api}/attendance/director/bulk`).set(h.rm.headers).send({ marks: [mark(h.d1.id)] })).status).toBe(403);
+
+    const res = await request(app)
+      .post(`${api}/attendance/director/bulk`)
+      .set(h.director.headers)
+      .send({ marks: [mark(h.d1.id, 'PRESENT', old), mark(h.rm.employeeId, 'ABSENT', old), mark(h.l1.id, 'PRESENT', addDays(today, 1))] });
+    expect(res.status).toBe(200);
+    expect(res.body.results.map((r: { outcome: string; error: { code: string } | null }) => r.error?.code ?? r.outcome)).toEqual(['APPLIED', 'APPLIED', 'FUTURE_DATE']);
+    const rmMark = await prisma.attendanceMark.findFirstOrThrow({ where: { employeeId: h.rm.employeeId } });
+    expect(rmMark).toMatchObject({ status: 'ABSENT', approvalState: 'APPROVED', decidedById: h.director.user.id, businessUnitId: org.nls.id });
+    expect(await prisma.auditLog.count({ where: { action: 'attendance.directorMark' } })).toBe(2);
+  });
+
+  it('replaces a pending self-mark with a final one', async () => {
+    const self = await request(app).post(`${api}/attendance/self`).set(h.rm.headers).send({ date: today, status: 'PRESENT' });
+    expect(self.body.approvalState).toBe('PENDING_APPROVAL');
+    const res = await request(app).post(`${api}/attendance/director/bulk`).set(h.director.headers).send({ marks: [mark(h.rm.employeeId, 'HALF_DAY')] });
+    expect(res.body.applied).toBe(1);
+    expect(await prisma.attendanceMark.findFirstOrThrow({ where: { employeeId: h.rm.employeeId } })).toMatchObject({ status: 'HALF_DAY', approvalState: 'APPROVED' });
+  });
+});

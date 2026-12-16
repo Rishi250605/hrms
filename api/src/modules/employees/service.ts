@@ -348,6 +348,12 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
     }
     const after = await tx.employee.update({ where: { id }, data });
     await audit.record(tx, ctx, { action: 'employee.update', entityType: 'Employee', entityId: id, before, after });
+    // A login shows the user row's name / phone: keep them in step with the employee record.
+    const login = await tx.user.findUnique({ where: { employeeId: id } });
+    if (login && (login.name !== after.fullName || login.phone !== after.phone)) {
+      const updated = await tx.user.update({ where: { id: login.id }, data: { name: after.fullName, phone: after.phone } });
+      await audit.record(tx, ctx, { action: 'user.update', entityType: 'User', entityId: login.id, before: login, after: updated });
+    }
     return resubmit;
   });
   if (resubmitted) await notifyHrOfSubmission(user, id, await primaryBuOf(id), 'resubmitted');

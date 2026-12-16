@@ -10,6 +10,7 @@ import { apiLimiter } from './middleware/rateLimit.js';
 import { requestId } from './middleware/requestId.js';
 import { allowancesRouter, allowanceTypesRouter } from './modules/allowances/router.js';
 import { attendanceRouter } from './modules/attendance/router.js';
+import { celebrationsRouter } from './modules/celebrations/router.js';
 import { authRouter } from './modules/auth/router.js';
 import { healthRouter } from './modules/health/router.js';
 import { documentRequirementsRouter, documentsRouter, employeesRouter, uploadsRouter } from './modules/employees/router.js';
@@ -48,6 +49,7 @@ export const moduleRouters = [
   dutiesRouter,
   dutyAssignmentsRouter,
   attendanceRouter,
+  celebrationsRouter,
   leaveTypesRouter,
   leavePoliciesRouter,
   leaveBalancesRouter,

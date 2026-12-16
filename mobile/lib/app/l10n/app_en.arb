@@ -1135,5 +1135,30 @@
   "reassignReason": "Reporting manager promoted",
   "reassignDone": "{moved} moved, {failed} could not be moved (use Transfer / change job on their profile)",
   "@reassignDone": {"placeholders": {"moved": {"type": "int"}, "failed": {"type": "int"}}},
-  "reassignAllDone": "Team moved to the new manager"
+  "reassignAllDone": "Team moved to the new manager",
+  "tabMarkAttendance": "Mark attendance",
+  "searchNameOrCode": "Search name or employee ID",
+  "filterDriversLoadmen": "Drivers & loadmen",
+  "filterManagers": "Managers",
+  "directorNobodyToMark": "Nobody to show for this date and filter.",
+  "directorLeaveDay": "from approved leave / OD",
+  "directorMarksPartly": "{applied} saved, {rejected} not accepted: {reason}",
+  "@directorMarksPartly": {
+    "placeholders": {
+      "applied": {"type": "int"},
+      "rejected": {"type": "int"},
+      "reason": {"type": "String"}
+    }
+  },
+  "wishBirthdayTitle": "Happy birthday, {name}!",
+  "@wishBirthdayTitle": {"placeholders": {"name": {"type": "String"}}},
+  "wishBirthdayBody": "Wishing you a wonderful year ahead. Have a great day!",
+  "wishAnniversaryTitle": "Happy work anniversary, {name}!",
+  "@wishAnniversaryTitle": {"placeholders": {"name": {"type": "String"}}},
+  "wishAnniversaryBody": "{years, plural, =1{1 year with us. Thank you, and here's to many more!} other{{years} years with us. Thank you, and here's to many more!}}",
+  "@wishAnniversaryBody": {"placeholders": {"years": {"type": "int"}}},
+  "celebrationsToday": "Celebrations today",
+  "celebrationBirthday": "Birthday",
+  "celebrationAnniversary": "{years, plural, =1{1-year work anniversary} other{{years}-year work anniversary}}",
+  "@celebrationAnniversary": {"placeholders": {"years": {"type": "int"}}}
 }

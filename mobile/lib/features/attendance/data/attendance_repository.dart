@@ -22,6 +22,13 @@ class AttendanceRepository {
   Future<BulkAttendanceResult> bulk(List<BulkMark> marks) =>
       guardApi(() async => (await _a.markTeamAttendance(bulkAttendanceBody: BulkAttendanceBody(marks: marks))).data!);
 
+  /// Director: everyone of the BU(s) for a past date (fills in attendance an RM or a manager missed).
+  Future<TeamAttendanceDay> directorDay(String date, {String? businessUnitId}) =>
+      guardApi(() async => (await _a.getDirectorAttendanceDay(date: date, businessUnitId: businessUnitId)).data!);
+
+  Future<BulkAttendanceResult> directorBulk(List<BulkMark> marks) =>
+      guardApi(() async => (await _a.markDirectorAttendance(bulkAttendanceBody: BulkAttendanceBody(marks: marks))).data!);
+
   Future<AttendanceMarkItem> markSelf(String date, SelfMarkBodyStatusEnum status, {String? note}) => guardApi(
     () async => (await _a.markSelfAttendance(
       selfMarkBody: SelfMarkBody(date: date, status: status, note: note),

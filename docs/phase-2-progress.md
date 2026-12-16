@@ -207,3 +207,10 @@ It also returns a `me` section: approvals waiting for me, my open / overdue task
   - Edit details screen;
   - Delete with confirmation.
 - Checks: API lint, typecheck and unit tests green; Flutter analyze and all 49 tests green. The new integration tests (`employees.int.test.ts`, `access.int.test.ts`) were written but **not run**: the local test database login fails.
+
+## 2026-12-16 — director back-dated marking, birthdays and anniversaries
+
+- Director: Attendance → Mark attendance (any past date, anyone; filters Not marked / Drivers & loadmen / Managers; all present + exceptions).
+- `GET /celebrations/today` + home wish card and "Celebrations today" card; `celebrations` job added to the nightly workflow (in-app notices; push stays console in production).
+- Login name / phone follow employee edits (fixes the stale "Arun" login of AERO0017, renamed to Thiru / 8190041400 in production by an audited ops script).
+- Integration tests added (`attendance`, `celebrations`, `employees`) but not run locally: the local test database rejects its password; CI runs them.

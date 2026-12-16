@@ -206,7 +206,9 @@ export async function updateUser(id: string, body: z.infer<typeof UserUpdateBody
     const before = await tx.user.findUnique({ where: { id } });
     if (!before) throw Errors.notFound('User');
     const after = await tx.user.update({ where: { id }, data: body });
-    if (body.name) await tx.employee.update({ where: { id: before.employeeId }, data: { fullName: body.name } });
+    if (body.name || body.phone) {
+      await tx.employee.update({ where: { id: before.employeeId }, data: { ...(body.name ? { fullName: body.name } : {}), ...(body.phone ? { phone: body.phone } : {}) } });
+    }
     if (body.isActive === false) await revokeAllSessions(tx, id);
     const action = body.isActive === false ? 'user.deactivate' : body.isActive === true ? 'user.reactivate' : 'user.update';
     await audit.record(tx, ctx, { action, entityType: 'User', entityId: id, before, after });

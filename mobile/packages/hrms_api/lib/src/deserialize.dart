@@ -40,6 +40,9 @@ import 'package:hrms_api/src/model/business_unit_membership.dart';
 import 'package:hrms_api/src/model/business_unit_ref.dart';
 import 'package:hrms_api/src/model/business_unit_update_body.dart';
 import 'package:hrms_api/src/model/business_units_body.dart';
+import 'package:hrms_api/src/model/celebration_item.dart';
+import 'package:hrms_api/src/model/celebrations_today.dart';
+import 'package:hrms_api/src/model/celebrations_today_mine_inner.dart';
 import 'package:hrms_api/src/model/compliance.dart';
 import 'package:hrms_api/src/model/compliance_item.dart';
 import 'package:hrms_api/src/model/correction_body.dart';
@@ -340,6 +343,16 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'BusinessUnitsBody':
       return BusinessUnitsBody.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CelebrationItem':
+      return CelebrationItem.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CelebrationKind':
+    case 'CelebrationsToday':
+      return CelebrationsToday.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CelebrationsTodayMineInner':
+      return CelebrationsTodayMineInner.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'Compliance':
       return Compliance.fromJson(value as Map<String, dynamic>) as ReturnType;

@@ -48,6 +48,30 @@ export const attendanceRouter = new ModuleRouter('/attendance', 'Attendance')
     handler: c.teamBulk,
   })
   .route({
+    method: 'get',
+    path: '/director/day',
+    operationId: 'getDirectorAttendanceDay',
+    summary: 'Director: every driver / loadman and RM / OM / HR of the business unit(s) for a past date, with their marks',
+    access: { roles: ['DIRECTOR'] },
+    query: TeamQuery,
+    response: { status: 200, description: 'Day sheet', schema: TeamDay },
+    errors: { 422: 'FUTURE_DATE' },
+    handler: c.directorDay,
+  })
+  .route({
+    method: 'post',
+    path: '/director/bulk',
+    operationId: 'markDirectorAttendance',
+    summary: 'Director: mark anyone for any date up to today (no edit window; final; replaces an existing mark)',
+    description:
+      'Fills in attendance an RM or a manager missed. Each mark is applied independently: APPLIED, DUPLICATE (replay) or REJECTED ' +
+      '(FUTURE_DATE, NOT_MARKABLE, LEAVE_MARK, CLIENT_ID_REUSED).',
+    access: { roles: ['DIRECTOR'] },
+    body: BulkAttendanceBody,
+    response: { status: 200, description: 'Per-mark results', schema: BulkAttendanceResult },
+    handler: c.directorBulk,
+  })
+  .route({
     method: 'post',
     path: '/self',
     operationId: 'markSelfAttendance',

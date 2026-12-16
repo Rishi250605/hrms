@@ -2760,6 +2760,62 @@ components:
         - fromDate
         - toDate
         - reason
+    CelebrationKind:
+      type: string
+      enum:
+        - BIRTHDAY
+        - WORK_ANNIVERSARY
+    CelebrationItem:
+      type: object
+      properties:
+        employee:
+          $ref: "#/components/schemas/AttendanceEmployee"
+        businessUnit:
+          allOf:
+            - $ref: "#/components/schemas/BusinessUnitRef"
+            - nullable: true
+        kind:
+          $ref: "#/components/schemas/CelebrationKind"
+        years:
+          type: integer
+          nullable: true
+          description: Completed years of service (work anniversaries only; ages are never returned)
+      required:
+        - employee
+        - businessUnit
+        - kind
+        - years
+    CelebrationsToday:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          example: 2026-11-09
+          description: Calendar date (IST business date)
+        mine:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                $ref: "#/components/schemas/CelebrationKind"
+              years:
+                type: integer
+                nullable: true
+            required:
+              - kind
+              - years
+          description: The caller's own birthday / work anniversary today
+        people:
+          type: array
+          items:
+            $ref: "#/components/schemas/CelebrationItem"
+          description: Birthdays and work anniversaries today of the people the caller sees (not the caller)
+      required:
+        - date
+        - mine
+        - people
     HealthResponse:
       type: object
       properties:
@@ -5083,6 +5139,105 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /attendance/director/day:
+    get:
+      operationId: getDirectorAttendanceDay
+      summary: "Director: every driver / loadman and RM / OM / HR of the business unit(s) for a past date, with their marks"
+      description: "Roles: DIRECTOR."
+      tags:
+        - Attendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-11-09
+            description: Calendar date (IST business date)
+          required: true
+          description: Calendar date (IST business date)
+          name: date
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: businessUnitId
+          in: query
+      responses:
+        "200":
+          description: Day sheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamAttendanceDay"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Role not permitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: FUTURE_DATE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /attendance/director/bulk:
+    post:
+      operationId: markDirectorAttendance
+      summary: "Director: mark anyone for any date up to today (no edit window; final; replaces an existing mark)"
+      description: |-
+        Fills in attendance an RM or a manager missed. Each mark is applied independently: APPLIED, DUPLICATE (replay) or REJECTED (FUTURE_DATE, NOT_MARKABLE, LEAVE_MARK, CLIENT_ID_REUSED).
+
+        Roles: DIRECTOR.
+      tags:
+        - Attendance
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkAttendanceBody"
+      responses:
+        "200":
+          description: Per-mark results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkAttendanceResult"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Role not permitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /attendance/self:
     post:
       operationId: markSelfAttendance
@@ -5652,6 +5807,41 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
           description: Already decided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /celebrations/today:
+    get:
+      operationId: getCelebrationsToday
+      summary: "Today's birthdays and work anniversaries: my own, and those of the people I see"
+      description: Any authenticated manager.
+      tags:
+        - Celebrations
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: businessUnitId
+          in: query
+      responses:
+        "200":
+          description: Today
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CelebrationsToday"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
           content:
             application/json:
               schema:

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../app/destinations.dart';
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/router.dart';
 import '../../../core/labels.dart';
 import '../../../core/session.dart';
 import '../../../core/widgets/async_view.dart';
@@ -44,7 +45,10 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.refreshFuture(dashboardProvider.future),
+        onRefresh: () {
+          ref.invalidate(celebrationsProvider);
+          return ref.refreshFuture(dashboardProvider.future);
+        },
         child: AsyncView(
           value: dashboard,
           onRetry: () => ref.invalidate(dashboardProvider),
@@ -53,6 +57,7 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               _Hero(user: user, me: d.me),
+              _Celebrations(user: user),
               const SizedBox(height: 20),
               if (user.isDirector) ...[const _QuickLinks(), const SizedBox(height: 20)],
               _MySection(user: user, me: d.me),
@@ -141,6 +146,99 @@ class _Hero extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Birthday / work-anniversary wishes for me, and today's occasions of the people I see. Hidden when there are none.
+class _Celebrations extends ConsumerWidget {
+  const _Celebrations({required this.user});
+
+  final CurrentUser user;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final c = ref.watch(celebrationsProvider).value;
+    if (c == null || (c.mine.isEmpty && c.people.isEmpty)) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final m in c.mine)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Container(
+              key: Key('home.wish.${m.kind.value}'),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: LinearGradient(
+                  colors: m.kind == CelebrationKind.BIRTHDAY
+                      ? [Colors.pink.shade300, Colors.orange.shade300]
+                      : [Colors.indigo.shade300, Colors.teal.shade300],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Text(m.kind == CelebrationKind.BIRTHDAY ? '🎂' : '🎉', style: const TextStyle(fontSize: 36)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          m.kind == CelebrationKind.BIRTHDAY ? l10n.wishBirthdayTitle(user.firstName) : l10n.wishAnniversaryTitle(user.firstName),
+                          style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          m.kind == CelebrationKind.BIRTHDAY ? l10n.wishBirthdayBody : l10n.wishAnniversaryBody(m.years ?? 1),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (c.people.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Card(
+              key: const Key('home.celebrations'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: Text('🎈 ${l10n.celebrationsToday}', style: theme.textTheme.titleSmall),
+                    ),
+                    for (final p in c.people)
+                      ListTile(
+                        dense: true,
+                        leading: Text(p.kind == CelebrationKind.BIRTHDAY ? '🎂' : '🎉', style: const TextStyle(fontSize: 24)),
+                        title: Text(p.employee.fullName),
+                        subtitle: Text(
+                          [
+                            p.kind == CelebrationKind.BIRTHDAY ? l10n.celebrationBirthday : l10n.celebrationAnniversary(p.years ?? 1),
+                            p.employee.empCode,
+                            p.employee.role != null ? l10n.apiRole(p.employee.role!) : l10n.category(p.employee.category),
+                          ].join(' · '),
+                        ),
+                        onTap: () => context.push(Routes.employee(p.employee.id)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

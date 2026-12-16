@@ -340,6 +340,11 @@ class FakeDashboardRepository implements DashboardRepository {
     return Dashboard.fromJson(json);
   }
 
+  Map<String, dynamic> celebrationsJson = {'date': '2026-01-01', 'mine': <Object>[], 'people': <Object>[]};
+
+  @override
+  Future<CelebrationsToday> celebrations({String? businessUnitId}) async => CelebrationsToday.fromJson(celebrationsJson);
+
   @override
   Future<NotificationPage> notifications({String? cursor, String? businessUnitId}) async =>
       NotificationPage.fromJson({'items': <Object>[], 'nextCursor': null, 'unreadCount': 0});
@@ -618,6 +623,24 @@ class FakeAttendanceRepository with Unimplemented implements AttendanceRepositor
 
   @override
   Future<TeamAttendanceDay> team(String date, {String? businessUnitId}) async => TeamAttendanceDay.fromJson(dayJson);
+
+  final directorSent = <List<BulkMark>>[];
+
+  @override
+  Future<TeamAttendanceDay> directorDay(String date, {String? businessUnitId}) async => TeamAttendanceDay.fromJson({...dayJson, 'date': date});
+
+  @override
+  Future<BulkAttendanceResult> directorBulk(List<BulkMark> marks) async {
+    directorSent.add(marks);
+    return BulkAttendanceResult.fromJson({
+      'applied': marks.length,
+      'duplicates': 0,
+      'rejected': 0,
+      'results': [
+        for (final m in marks) {'clientMutationId': m.clientMutationId, 'employeeId': m.employeeId, 'date': m.date, 'outcome': 'APPLIED', 'error': null, 'mark': null},
+      ],
+    });
+  }
 
   @override
   Future<BulkAttendanceResult> bulk(List<BulkMark> marks) async {

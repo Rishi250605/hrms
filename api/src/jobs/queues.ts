@@ -21,13 +21,14 @@ export const QueueName = {
   maintenance: 'maintenance',
 } as const;
 
-export type MaintenanceJob = 'purge-expired-auth' | 'document-expiry' | 'employee-exits' | 'leave-accrual';
+export type MaintenanceJob = 'purge-expired-auth' | 'document-expiry' | 'employee-exits' | 'leave-accrual' | 'celebrations';
 
 /** Repeatable schedules (cron in Asia/Kolkata). */
 export const SCHEDULES: { id: string; job: MaintenanceJob; pattern: string }[] = [
   { id: 'purge-expired-auth-nightly', job: 'purge-expired-auth', pattern: '30 2 * * *' },
   { id: 'document-expiry-nightly', job: 'document-expiry', pattern: '15 0 * * *' },
   { id: 'employee-exits-nightly', job: 'employee-exits', pattern: '5 0 * * *' },
+  { id: 'celebrations-daily', job: 'celebrations', pattern: '0 8 * * *' },
   { id: 'leave-accrual-monthly', job: 'leave-accrual', pattern: '30 0 1 * *' },
 ];
 

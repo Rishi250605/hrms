@@ -14,6 +14,9 @@ class DashboardRepository {
   Future<Dashboard> dashboard({String? businessUnitId}) =>
       guardApi(() async => (await _api.getReportsApi().getDashboard(businessUnitId: businessUnitId)).data!);
 
+  Future<CelebrationsToday> celebrations({String? businessUnitId}) =>
+      guardApi(() async => (await _api.getCelebrationsApi().getCelebrationsToday(businessUnitId: businessUnitId)).data!);
+
   Future<NotificationPage> notifications({String? cursor, String? businessUnitId}) =>
       guardApi(() async => (await _api.getNotificationsApi().listMyNotifications(cursor: cursor, businessUnitId: businessUnitId)).data!);
 

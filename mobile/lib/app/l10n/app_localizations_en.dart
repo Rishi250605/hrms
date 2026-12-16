@@ -1920,4 +1920,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reassignAllDone => 'Team moved to the new manager';
+
+  @override
+  String get tabMarkAttendance => 'Mark attendance';
+
+  @override
+  String get searchNameOrCode => 'Search name or employee ID';
+
+  @override
+  String get filterDriversLoadmen => 'Drivers & loadmen';
+
+  @override
+  String get filterManagers => 'Managers';
+
+  @override
+  String get directorNobodyToMark => 'Nobody to show for this date and filter.';
+
+  @override
+  String get directorLeaveDay => 'from approved leave / OD';
+
+  @override
+  String directorMarksPartly(int applied, int rejected, String reason) {
+    return '$applied saved, $rejected not accepted: $reason';
+  }
+
+  @override
+  String wishBirthdayTitle(String name) {
+    return 'Happy birthday, $name!';
+  }
+
+  @override
+  String get wishBirthdayBody =>
+      'Wishing you a wonderful year ahead. Have a great day!';
+
+  @override
+  String wishAnniversaryTitle(String name) {
+    return 'Happy work anniversary, $name!';
+  }
+
+  @override
+  String wishAnniversaryBody(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years with us. Thank you, and here\'s to many more!',
+      one: '1 year with us. Thank you, and here\'s to many more!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get celebrationsToday => 'Celebrations today';
+
+  @override
+  String get celebrationBirthday => 'Birthday';
+
+  @override
+  String celebrationAnniversary(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years-year work anniversary',
+      one: '1-year work anniversary',
+    );
+    return '$_temp0';
+  }
 }

@@ -10,6 +10,11 @@ part 'dashboard_provider.g.dart';
 @riverpod
 Future<Dashboard> dashboard(Ref ref) => ref.watch(dashboardRepositoryProvider).dashboard(businessUnitId: ref.watch(selectedBusinessUnitProvider));
 
+/// Today's birthdays and work anniversaries (mine and the people I see).
+@riverpod
+Future<CelebrationsToday> celebrations(Ref ref) =>
+    ref.watch(dashboardRepositoryProvider).celebrations(businessUnitId: ref.watch(selectedBusinessUnitProvider));
+
 @riverpod
 Future<NotificationPage> notifications(Ref ref) =>
     ref.watch(dashboardRepositoryProvider).notifications(businessUnitId: ref.watch(selectedBusinessUnitProvider));

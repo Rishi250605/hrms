@@ -219,3 +219,12 @@ describe('documents', () => {
     expect(p.body.number).toBe('XXXXXX234F');
   });
 });
+
+describe('logins stay in step with their employee record', () => {
+  it('editing a manager’s name / phone updates the login shown in the app', async () => {
+    const res = await request(app).patch(`${api}/employees/${h.rm.employeeId}`).set(h.director.headers).send({ fullName: 'Thiru', phone: '+918190041400' });
+    expect(res.status).toBe(200);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: h.rm.user.id } })).toMatchObject({ name: 'Thiru', phone: '+918190041400' });
+    expect(await prisma.auditLog.count({ where: { action: 'user.update', entityId: h.rm.user.id } })).toBe(1);
+  });
+});

@@ -12,11 +12,13 @@ Method | HTTP request | Description
 [**approveAttendance**](AttendanceApi.md#approveattendance) | **POST** /attendance/{id}/approve | Approve a self-mark of a direct report
 [**approveAttendanceCorrection**](AttendanceApi.md#approveattendancecorrection) | **POST** /attendance/corrections/{id}/approve | Approve a correction (applies the mark)
 [**bulkApproveAttendance**](AttendanceApi.md#bulkapproveattendance) | **POST** /attendance/approvals/bulk-approve | Approve several pending self-marks
+[**getDirectorAttendanceDay**](AttendanceApi.md#getdirectorattendanceday) | **GET** /attendance/director/day | Director: every driver / loadman and RM / OM / HR of the business unit(s) for a past date, with their marks
 [**getTeamAttendance**](AttendanceApi.md#getteamattendance) | **GET** /attendance/team | RM: the day&#39;s drivers and loadmen, pre-filled PRESENT (leave / OD pre-filled from approved requests)
 [**listAttendanceApprovals**](AttendanceApi.md#listattendanceapprovals) | **GET** /attendance/approvals | Self-marks of my direct reports (OM: RMs, HR: OMs, director: HR)
 [**listAttendanceCorrections**](AttendanceApi.md#listattendancecorrections) | **GET** /attendance/corrections | Corrections I raised (scope&#x3D;mine) or that wait for me (scope&#x3D;approvals)
 [**listAttendanceMarks**](AttendanceApi.md#listattendancemarks) | **GET** /attendance/marks | Attendance marks in my scope (read-only)
 [**listSelfAttendance**](AttendanceApi.md#listselfattendance) | **GET** /attendance/self | My own attendance marks
+[**markDirectorAttendance**](AttendanceApi.md#markdirectorattendance) | **POST** /attendance/director/bulk | Director: mark anyone for any date up to today (no edit window; final; replaces an existing mark)
 [**markSelfAttendance**](AttendanceApi.md#markselfattendance) | **POST** /attendance/self | Mark my own attendance (goes to my reporting manager for approval)
 [**markTeamAttendance**](AttendanceApi.md#markteamattendance) | **POST** /attendance/team/bulk | RM: mark drivers / loadmen (final; idempotent by clientMutationId)
 [**rejectAttendance**](AttendanceApi.md#rejectattendance) | **POST** /attendance/{id}/reject | Reject a self-mark (reason required); it can be corrected and resubmitted
@@ -149,6 +151,51 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getDirectorAttendanceDay**
+> TeamAttendanceDay getDirectorAttendanceDay(date, businessUnitId)
+
+Director: every driver / loadman and RM / OM / HR of the business unit(s) for a past date, with their marks
+
+Roles: DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getAttendanceApi();
+final String date = 2026-11-09; // String | Calendar date (IST business date)
+final String businessUnitId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.getDirectorAttendanceDay(date, businessUnitId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AttendanceApi->getDirectorAttendanceDay: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **date** | **String**| Calendar date (IST business date) | 
+ **businessUnitId** | **String**|  | [optional] 
+
+### Return type
+
+[**TeamAttendanceDay**](TeamAttendanceDay.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -380,6 +427,49 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **markDirectorAttendance**
+> BulkAttendanceResult markDirectorAttendance(bulkAttendanceBody)
+
+Director: mark anyone for any date up to today (no edit window; final; replaces an existing mark)
+
+Fills in attendance an RM or a manager missed. Each mark is applied independently: APPLIED, DUPLICATE (replay) or REJECTED (FUTURE_DATE, NOT_MARKABLE, LEAVE_MARK, CLIENT_ID_REUSED).  Roles: DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getAttendanceApi();
+final BulkAttendanceBody bulkAttendanceBody = ; // BulkAttendanceBody | 
+
+try {
+    final response = api.markDirectorAttendance(bulkAttendanceBody);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AttendanceApi->markDirectorAttendance: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **bulkAttendanceBody** | [**BulkAttendanceBody**](BulkAttendanceBody.md)|  | 
+
+### Return type
+
+[**BulkAttendanceResult**](BulkAttendanceResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

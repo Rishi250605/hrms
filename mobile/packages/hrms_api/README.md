@@ -80,11 +80,13 @@ Class | Method | HTTP request | Description
 [*AttendanceApi*](doc/AttendanceApi.md) | [**approveAttendance**](doc/AttendanceApi.md#approveattendance) | **POST** /attendance/{id}/approve | Approve a self-mark of a direct report
 [*AttendanceApi*](doc/AttendanceApi.md) | [**approveAttendanceCorrection**](doc/AttendanceApi.md#approveattendancecorrection) | **POST** /attendance/corrections/{id}/approve | Approve a correction (applies the mark)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**bulkApproveAttendance**](doc/AttendanceApi.md#bulkapproveattendance) | **POST** /attendance/approvals/bulk-approve | Approve several pending self-marks
+[*AttendanceApi*](doc/AttendanceApi.md) | [**getDirectorAttendanceDay**](doc/AttendanceApi.md#getdirectorattendanceday) | **GET** /attendance/director/day | Director: every driver / loadman and RM / OM / HR of the business unit(s) for a past date, with their marks
 [*AttendanceApi*](doc/AttendanceApi.md) | [**getTeamAttendance**](doc/AttendanceApi.md#getteamattendance) | **GET** /attendance/team | RM: the day&#39;s drivers and loadmen, pre-filled PRESENT (leave / OD pre-filled from approved requests)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**listAttendanceApprovals**](doc/AttendanceApi.md#listattendanceapprovals) | **GET** /attendance/approvals | Self-marks of my direct reports (OM: RMs, HR: OMs, director: HR)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**listAttendanceCorrections**](doc/AttendanceApi.md#listattendancecorrections) | **GET** /attendance/corrections | Corrections I raised (scope&#x3D;mine) or that wait for me (scope&#x3D;approvals)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**listAttendanceMarks**](doc/AttendanceApi.md#listattendancemarks) | **GET** /attendance/marks | Attendance marks in my scope (read-only)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**listSelfAttendance**](doc/AttendanceApi.md#listselfattendance) | **GET** /attendance/self | My own attendance marks
+[*AttendanceApi*](doc/AttendanceApi.md) | [**markDirectorAttendance**](doc/AttendanceApi.md#markdirectorattendance) | **POST** /attendance/director/bulk | Director: mark anyone for any date up to today (no edit window; final; replaces an existing mark)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**markSelfAttendance**](doc/AttendanceApi.md#markselfattendance) | **POST** /attendance/self | Mark my own attendance (goes to my reporting manager for approval)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**markTeamAttendance**](doc/AttendanceApi.md#markteamattendance) | **POST** /attendance/team/bulk | RM: mark drivers / loadmen (final; idempotent by clientMutationId)
 [*AttendanceApi*](doc/AttendanceApi.md) | [**rejectAttendance**](doc/AttendanceApi.md#rejectattendance) | **POST** /attendance/{id}/reject | Reject a self-mark (reason required); it can be corrected and resubmitted
@@ -93,6 +95,7 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /auth/login | Sign in with employee ID and password
 [*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /auth/logout | End the session that the refresh token belongs to
 [*AuthApi*](doc/AuthApi.md) | [**refreshToken**](doc/AuthApi.md#refreshtoken) | **POST** /auth/refresh | Rotate the refresh token and get a new access token
+[*CelebrationsApi*](doc/CelebrationsApi.md) | [**getCelebrationsToday**](doc/CelebrationsApi.md#getcelebrationstoday) | **GET** /celebrations/today | Today&#39;s birthdays and work anniversaries: my own, and those of the people I see
 [*DocumentsApi*](doc/DocumentsApi.md) | [**getDocument**](doc/DocumentsApi.md#getdocument) | **GET** /documents/{id} | One document
 [*DocumentsApi*](doc/DocumentsApi.md) | [**getDocumentFileUrl**](doc/DocumentsApi.md#getdocumentfileurl) | **GET** /documents/{id}/file-url | Short-lived signed URL of the scan (≤ 10 min)
 [*DocumentsApi*](doc/DocumentsApi.md) | [**listDocumentRequirements**](doc/DocumentsApi.md#listdocumentrequirements) | **GET** /document-requirements | Documents required per employee category to be rostered
@@ -243,6 +246,10 @@ Class | Method | HTTP request | Description
  - [BusinessUnitRef](doc/BusinessUnitRef.md)
  - [BusinessUnitUpdateBody](doc/BusinessUnitUpdateBody.md)
  - [BusinessUnitsBody](doc/BusinessUnitsBody.md)
+ - [CelebrationItem](doc/CelebrationItem.md)
+ - [CelebrationKind](doc/CelebrationKind.md)
+ - [CelebrationsToday](doc/CelebrationsToday.md)
+ - [CelebrationsTodayMineInner](doc/CelebrationsTodayMineInner.md)
  - [Compliance](doc/Compliance.md)
  - [ComplianceItem](doc/ComplianceItem.md)
  - [ComplianceOverall](doc/ComplianceOverall.md)

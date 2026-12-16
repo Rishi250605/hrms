@@ -51,6 +51,52 @@ final class DashboardProvider
 
 String _$dashboardHash() => r'3e76684879d4fdbe3b63aaf6e581ab8387c25226';
 
+/// Today's birthdays and work anniversaries (mine and the people I see).
+
+@ProviderFor(celebrations)
+final celebrationsProvider = CelebrationsProvider._();
+
+/// Today's birthdays and work anniversaries (mine and the people I see).
+
+final class CelebrationsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CelebrationsToday>,
+          CelebrationsToday,
+          FutureOr<CelebrationsToday>
+        >
+    with
+        $FutureModifier<CelebrationsToday>,
+        $FutureProvider<CelebrationsToday> {
+  /// Today's birthdays and work anniversaries (mine and the people I see).
+  CelebrationsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'celebrationsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$celebrationsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CelebrationsToday> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CelebrationsToday> create(Ref ref) {
+    return celebrations(ref);
+  }
+}
+
+String _$celebrationsHash() => r'd30555775a1225ed8063bedbec9fe65a57caf3a9';
+
 @ProviderFor(notifications)
 final notificationsProvider = NotificationsProvider._();
 

@@ -1,5 +1,6 @@
 # Nightly maintenance jobs against the production database (free alternative to a Render cron / BullMQ worker).
-# Runs: employee exits, document expiry + alerts, leave accrual (idempotent per month), purge of expired auth rows.
+# Runs: employee exits, document expiry + alerts, leave accrual (idempotent per month), purge of expired auth rows,
+# birthday / work-anniversary notices (idempotent per day).
 # Repository secrets required: PROD_DATABASE_URL (Neon pooled URL), PROD_DATA_ENCRYPTION_KEY (same as Render).
 name: Nightly jobs
 
@@ -49,4 +50,4 @@ jobs:
           echo "TOKEN_HASH_PEPPER=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
       - run: npm ci --include=dev
       - run: npm run build
-      - run: npm run job:prod -- employee-exits document-expiry leave-accrual purge-expired-auth
+      - run: npm run job:prod -- employee-exits document-expiry leave-accrual purge-expired-auth celebrations

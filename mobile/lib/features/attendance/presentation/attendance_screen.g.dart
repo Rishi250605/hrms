@@ -138,6 +138,143 @@ final class TeamAttendanceFamily extends $Family
   String toString() => r'teamAttendanceProvider';
 }
 
+/// Director's marking date: yesterday by default (the usual missed day).
+
+@ProviderFor(DirectorAttendanceDate)
+final directorAttendanceDateProvider = DirectorAttendanceDateProvider._();
+
+/// Director's marking date: yesterday by default (the usual missed day).
+final class DirectorAttendanceDateProvider
+    extends $NotifierProvider<DirectorAttendanceDate, String> {
+  /// Director's marking date: yesterday by default (the usual missed day).
+  DirectorAttendanceDateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'directorAttendanceDateProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$directorAttendanceDateHash();
+
+  @$internal
+  @override
+  DirectorAttendanceDate create() => DirectorAttendanceDate();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$directorAttendanceDateHash() =>
+    r'1f0ca799c20c4fa3bed5934611d769644ab7e98e';
+
+/// Director's marking date: yesterday by default (the usual missed day).
+
+abstract class _$DirectorAttendanceDate extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(directorAttendance)
+final directorAttendanceProvider = DirectorAttendanceFamily._();
+
+final class DirectorAttendanceProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TeamAttendanceDay>,
+          TeamAttendanceDay,
+          FutureOr<TeamAttendanceDay>
+        >
+    with
+        $FutureModifier<TeamAttendanceDay>,
+        $FutureProvider<TeamAttendanceDay> {
+  DirectorAttendanceProvider._({
+    required DirectorAttendanceFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'directorAttendanceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$directorAttendanceHash();
+
+  @override
+  String toString() {
+    return r'directorAttendanceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<TeamAttendanceDay> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<TeamAttendanceDay> create(Ref ref) {
+    final argument = this.argument as String;
+    return directorAttendance(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DirectorAttendanceProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$directorAttendanceHash() =>
+    r'd4ffc2cbf40be245675a78646fcc65ea258788c4';
+
+final class DirectorAttendanceFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<TeamAttendanceDay>, String> {
+  DirectorAttendanceFamily._()
+    : super(
+        retry: null,
+        name: r'directorAttendanceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  DirectorAttendanceProvider call(String date) =>
+      DirectorAttendanceProvider._(argument: date, from: this);
+
+  @override
+  String toString() => r'directorAttendanceProvider';
+}
+
 /// My own marks of the last 31 days.
 
 @ProviderFor(myAttendance)

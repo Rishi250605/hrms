@@ -10,6 +10,7 @@ import 'package:hrms_api/src/auth/oauth.dart';
 import 'package:hrms_api/src/api/allowances_api.dart';
 import 'package:hrms_api/src/api/attendance_api.dart';
 import 'package:hrms_api/src/api/auth_api.dart';
+import 'package:hrms_api/src/api/celebrations_api.dart';
 import 'package:hrms_api/src/api/documents_api.dart';
 import 'package:hrms_api/src/api/employees_api.dart';
 import 'package:hrms_api/src/api/fleet_api.dart';
@@ -161,6 +162,12 @@ class HrmsApi {
   /// by doing that all interceptors will not be executed
   AuthApi getAuthApi() {
     return AuthApi(dio);
+  }
+
+  /// Get CelebrationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CelebrationsApi getCelebrationsApi() {
+    return CelebrationsApi(dio);
   }
 
   /// Get DocumentsApi instance, base route and serializer can be overridden by a given but be careful,

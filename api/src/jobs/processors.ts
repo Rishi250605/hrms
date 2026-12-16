@@ -1,3 +1,4 @@
+import { runCelebrations } from '../modules/celebrations/service.js';
 import { runDocumentExpiry, runEmployeeExits } from './documents.js';
 import { runLeaveAccrual } from './leave.js';
 import { purgeExpiredAuth } from './maintenance.js';
@@ -9,4 +10,5 @@ export const processors: Record<MaintenanceJob, () => Promise<unknown>> = {
   'document-expiry': () => runDocumentExpiry(),
   'employee-exits': () => runEmployeeExits(),
   'leave-accrual': () => runLeaveAccrual(),
+  celebrations: () => runCelebrations(),
 };

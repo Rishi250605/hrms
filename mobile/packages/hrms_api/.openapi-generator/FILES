@@ -50,6 +50,11 @@ doc/BusinessUnitMembership.md
 doc/BusinessUnitRef.md
 doc/BusinessUnitUpdateBody.md
 doc/BusinessUnitsBody.md
+doc/CelebrationItem.md
+doc/CelebrationKind.md
+doc/CelebrationsApi.md
+doc/CelebrationsToday.md
+doc/CelebrationsTodayMineInner.md
 doc/Compliance.md
 doc/ComplianceItem.md
 doc/ComplianceOverall.md
@@ -235,6 +240,7 @@ lib/src/api.dart
 lib/src/api/allowances_api.dart
 lib/src/api/attendance_api.dart
 lib/src/api/auth_api.dart
+lib/src/api/celebrations_api.dart
 lib/src/api/documents_api.dart
 lib/src/api/employees_api.dart
 lib/src/api/fleet_api.dart
@@ -301,6 +307,10 @@ lib/src/model/business_unit_membership.dart
 lib/src/model/business_unit_ref.dart
 lib/src/model/business_unit_update_body.dart
 lib/src/model/business_units_body.dart
+lib/src/model/celebration_item.dart
+lib/src/model/celebration_kind.dart
+lib/src/model/celebrations_today.dart
+lib/src/model/celebrations_today_mine_inner.dart
 lib/src/model/compliance.dart
 lib/src/model/compliance_item.dart
 lib/src/model/compliance_overall.dart
