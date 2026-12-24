@@ -80,7 +80,7 @@ export const UserCreateBody = registry.register(
     businessUnitIds: z.array(z.uuid()).max(20).optional().openapi({ description: 'Required except for the director' }),
     primaryBusinessUnitId: z.uuid().optional(),
     reportingToEmployeeId: z.uuid().optional().openapi({ description: 'One role up, sharing a BU (none for the director)' }),
-    depotId: z.uuid().optional().openapi({ description: 'Base depot for a new employee (must be in one of the BUs)' }),
+    depotId: z.uuid().optional().openapi({ description: 'Base division for a new employee (must be in one of the BUs)' }),
     designation: z.string().trim().min(2).max(80).optional(),
     joiningDate: IsoDate.optional(),
     password: PasswordSchema,

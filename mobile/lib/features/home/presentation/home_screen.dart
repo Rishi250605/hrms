@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../app/destinations.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/router.dart';
+import '../../../core/format.dart';
 import '../../../core/labels.dart';
 import '../../../core/session.dart';
 import '../../../core/widgets/async_view.dart';
@@ -354,7 +355,7 @@ class _BusinessUnitSection extends StatelessWidget {
               icon: Icons.groups_outlined,
               title: l10n.presentToday,
               value: '$pct%',
-              subtitle: l10n.todaySummary(t.present + t.onDuty, t.absent, t.onLeave, t.notMarked),
+              subtitle: '${l10n.todaySummary(t.present + t.onDuty, t.absent, t.onLeave, t.notMarked)} · ${l10n.shiftsToday(formatDays(t.shifts))}',
               alert: t.notMarked > 0,
               tone: Tone.good,
               footer: AttendanceSplitBar(

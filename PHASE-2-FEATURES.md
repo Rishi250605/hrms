@@ -213,7 +213,7 @@ Only **RM and OM** can raise allowance requests.
 
 ### 6.2 Fields
 - Beneficiary: self, or one or more drivers/loadmen (multi-select picker for RMs). Multi-select creates **one request per beneficiary**, grouped by a shared `batchId` so the OM can approve the batch in one action.
-- Allowance type: configurable list managed by HR/director (seed examples, marked `TODO(business)`: Batta, Night halt, Travel, Food, Fuel, Other).
+- Allowance type: configurable list managed by HR/director (seed examples, marked `TODO(business)`: Weekly Salary, Adhoc Advance, Weekly Advance, Night halt, Travel, Food, Fuel, Other).
 - Amount (₹, stored in paise, must be > 0; per-type maximum optional setting).
 - Date of expense / date range.
 - Comments (text) **and/or** a voice note: record in-app (max 2 minutes, AAC/m4a), upload to private storage, playable by the approver and HR. At least one of comment or voice note is required.

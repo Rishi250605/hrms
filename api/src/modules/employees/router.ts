@@ -32,6 +32,7 @@ import {
   EmployeeUpdateBody,
   ExitBody,
   JobChangeBody,
+  JoiningDateHistory,
   NextCodeQuery,
   NextCodeResponse,
   PromotionBody,
@@ -60,7 +61,7 @@ export const employeesRouter = new ModuleRouter('/employees', 'Employees')
     access: { roles: ['HR', 'DIRECTOR', 'REGIONAL_MANAGER'] },
     body: EmployeeCreateBody,
     response: { status: 201, description: 'Created', schema: EmployeeDetail },
-    errors: { 404: 'Depot not found', 409: 'Employee code already used' },
+    errors: { 404: 'Division not found', 409: 'Employee code already used' },
     handler: c.create,
   })
   .route({
@@ -120,8 +121,19 @@ export const employeesRouter = new ModuleRouter('/employees', 'Employees')
     params: IdParams,
     body: EmployeeUpdateBody,
     response: { status: 200, description: 'Updated', schema: EmployeeDetail },
-    errors: { 403: 'Not allowed for this role / record', 404: 'Not found', 409: 'EMPLOYEE_EXITING, EMPLOYEE_EXITED or EMPLOYEE_NOT_APPROVED' },
+    errors: { 403: 'Not allowed for this role / record', 404: 'Not found', 409: 'EMPLOYEE_EXITING, EMPLOYEE_EXITED, EMPLOYEE_NOT_APPROVED or JOINING_DATE_AFTER_RECORDS' },
     handler: c.update,
+  })
+  .route({
+    method: 'get',
+    path: '/:id/joining-date-history',
+    operationId: 'getJoiningDateHistory',
+    summary: 'Changes of the joining date: previous, new, by whom and when',
+    access: { roles: ['DIRECTOR'] },
+    params: IdParams,
+    response: { status: 200, description: 'Changes, newest first', schema: JoiningDateHistory },
+    errors: { 404: 'Not found' },
+    handler: c.joiningDateHistory,
   })
   .route({
     method: 'delete',
@@ -167,7 +179,7 @@ export const employeesRouter = new ModuleRouter('/employees', 'Employees')
     params: IdParams,
     body: JobChangeBody,
     response: { status: 201, description: 'The employee with the new job row', schema: EmployeeDetail },
-    errors: { 404: 'Employee or depot not found / out of scope', 409: 'JOB_CHANGE_BEFORE_CURRENT, NO_OPEN_JOB or EMPLOYEE_EXITED' },
+    errors: { 404: 'Employee or division not found / out of scope', 409: 'JOB_CHANGE_BEFORE_CURRENT, NO_OPEN_JOB or EMPLOYEE_EXITED' },
     handler: c.changeJob,
   })
   .route({

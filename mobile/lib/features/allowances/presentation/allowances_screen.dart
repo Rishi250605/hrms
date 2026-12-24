@@ -49,7 +49,16 @@ class AllowancesScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.navAllowances),
-          actions: const [BusinessUnitSwitcher()],
+          actions: [
+            if (user.role == UserRole.hr || user.role == UserRole.director)
+              IconButton(
+                key: const Key('allowances.report'),
+                tooltip: l10n.allowanceReport,
+                onPressed: () => context.push(Routes.allowanceBankReport),
+                icon: const Icon(Icons.download),
+              ),
+            const BusinessUnitSwitcher(),
+          ],
           bottom: tabs.length > 1
               ? TabBar(
                   tabs: [for (final t in tabs) Tab(key: Key('allowances.tab.$t'), text: label(t))],

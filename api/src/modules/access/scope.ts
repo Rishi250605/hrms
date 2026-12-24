@@ -98,7 +98,7 @@ export async function canAccessDepot(db: Db, user: Pick<AuthUser, 'businessUnitI
 }
 
 export async function assertDepotAccess(db: Db, user: Pick<AuthUser, 'businessUnitIds'>, depotId: string): Promise<void> {
-  if (!(await canAccessDepot(db, user, depotId))) throw Errors.notFound('Depot');
+  if (!(await canAccessDepot(db, user, depotId))) throw Errors.notFound('Division');
 }
 
 /** Depot ids of the user's business units (for depot-owned tables). */

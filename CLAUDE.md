@@ -13,7 +13,7 @@ An **internal HRMS mobile app for a transport services company** (India). One co
 - Only **four login roles** use the app (see §2): director, HR, operational manager, regional manager.
 - **Phase 2 (PHASE-2-FEATURES.md) supersedes the earlier spec where they differ**: business units, reporting-line visibility, employee-code + password login, per-record approvals, allowances, PDF payslips (the in-house payroll engine is cancelled), daily tasks, reports. Progress: `docs/phase-2-progress.md`.
 - The app's core loop: **roster → document validity check → attendance (RM marks drivers/loadmen; managers self-mark and are approved up the line) → leave/OD and allowances approved up the line → payslip PDFs uploaded by HR and viewed in the app**.
-- What makes it worth building in-house: duty rostering tied to vehicles and routes, licence/medical expiry blocking, allowance-heavy driver pay (batta, night halt, OT), and fast bulk attendance for managers.
+- What makes it worth building in-house: duty rostering tied to vehicles and routes, licence/medical expiry blocking, allowance-heavy driver pay (weekly salary, advances, night halt, OT), and fast bulk attendance for managers.
 
 ### Non-goals (do not build unless this file is updated)
 - Multi-tenancy, billing, white-labelling.
@@ -181,7 +181,7 @@ Do not introduce other frameworks (NestJS, GraphQL, Firebase as a database, Mong
 **Fleet and roster** (depot-based; BU through the depot): `Vehicle`, `Route`, `DutyTemplate`, `Duty`, `DutyAssignment`.
 
 **Attendance**
-- `AttendanceMark`: one per employee per date; businessUnitId, status (`PRESENT | ABSENT | HALF_DAY | ON_LEAVE | ON_DUTY | WEEKLY_OFF | HOLIDAY`), approvalState (`PENDING_APPROVAL | APPROVED | REJECTED`), source (`MANAGER | SELF | SYSTEM | …`), approverEmployeeId / approverRole, decidedById / decidedAt, rejectionReason, leaveRequestId, clientMutationId.
+- `AttendanceMark`: one per employee per date; businessUnitId, status (`PRESENT | ONE_AND_HALF_SHIFT (1.5P) | DOUBLE_SHIFT (2P) | ABSENT | HALF_DAY | ON_LEAVE | ON_DUTY | WEEKLY_OFF | HOLIDAY`), approvalState (`PENDING_APPROVAL | APPROVED | REJECTED`), source (`MANAGER | SELF | SYSTEM | …`), approverEmployeeId / approverRole, decidedById / decidedAt, rejectionReason, leaveRequestId, clientMutationId.
 - `AttendanceCorrection`: from/to status, reason, status, approver, decision.
 
 **Leave / OD**
@@ -194,7 +194,7 @@ Do not introduce other frameworks (NestJS, GraphQL, Firebase as a database, Mong
 
 **Tasks**: `Task` (groupId, date, businessUnitId, title, details, priority, allottedBy, assignee, status `PENDING | COMPLETED | NOT_DONE`, reason, comment, submittedAt, reopen fields).
 
-**Performance**: `PerformanceMetric` (code, name, unit, sortOrder, isActive; seeded MILEAGE, EMPLOYEE_COUNT, MAINTENANCE), `PerformanceRating` (employeeId, businessUnitId, rating 1–5, comment, ratedBy; never updated, every rating is history) and `PerformanceMetricValue` (employeeId, businessUnitId, metricId, weekStart = Monday, value Decimal(14,2); unique per person / metric / week).
+**Performance**: `PerformanceMetric` (code, name, unit, sortOrder, isActive, deletedAt; seeded MILEAGE, EMPLOYEE_COUNT, MAINTENANCE), `PerformanceRating` (employeeId, businessUnitId, rating 1–5, comment, ratedBy; never updated, every rating is history) and `PerformanceMetricValue` (employeeId, businessUnitId, metricId, weekStart = Monday, value Decimal(14,2); unique per person / metric / week).
 
 **Cross-cutting**: `AuditLog` (actor, action, entity, before / after, requestId, ip), `Notification` (in-app feed + push status), `Setting` (typed keys in `settings/registry.ts`).
 
@@ -214,6 +214,7 @@ Phase 2 rules are specified in PHASE-2-FEATURES.md §1–§11 and built as summa
 ### Driver / loadman records
 - An RM adds drivers / loadmen to their own team (`POST /employees`, reporting line forced to the RM): status `PENDING_APPROVAL`, HR of the BU notified (`EMPLOYEE_SUBMITTED`). HR / the director approve (→ `ACTIVE`) or reject with a reason (→ `REJECTED`; the RM edits to resubmit, or deletes). HR / the director still onboard directly (`ACTIVE`).
 - Pending / rejected people are listed (filter `status=`) but cannot be marked, rostered, given leave / allowances, paid, or alerted about documents.
+- Joining date: only the director edits it (`PATCH /employees/:id`). Not after existing attendance, leave, duties or a later job row (`409 JOINING_DATE_AFTER_RECORDS`); the first job row's start moves with it; every change is listed on the profile (director).
 - Edit details: the RM (own drivers / loadmen; not status or PAN), HR (drivers / loadmen), the director (anyone). Job changes, bank details and exits stay HR / director.
 - Delete (`DELETE /employees/:id`, RM / HR / director): soft delete of a record added by mistake; the employee ID is freed (suffix `-DEL-…`). Refused (`409 EMPLOYEE_HAS_HISTORY`) once the person has attendance, leave, allowances, payslips or duties (exit them instead) and for logins (`EMPLOYEE_HAS_LOGIN`).
 
@@ -227,6 +228,8 @@ Phase 2 rules are specified in PHASE-2-FEATURES.md §1–§11 and built as summa
 - Approved leave / OD writes `ON_LEAVE` / `HALF_DAY` / `ON_DUTY` marks (source SYSTEM).
 - The director may mark anyone (drivers / loadmen and RM / OM / HR) for any date up to today, bypassing the edit window (Attendance → Mark attendance): final (APPROVED), replaces an existing or pending mark, refused on days written from approved leave (`LEAVE_MARK`).
 
+- Extra shifts: `1.5P` and `2P` can be marked wherever `P` can (team, self, director, corrections). `SHIFT_VALUE` (`attendance/shifts.ts`) gives the shifts per status (P 1, 1.5P 1.5, 2P 2, HD 0.5, OD 1); the attendance report's **Total shifts** (approved days only) is the figure for salaries, which are worked out outside the app. The dashboard's present-% counts people, not shifts.
+
 ### Birthdays and work anniversaries
 - From `Employee.dob` and `joiningDate` (1 year and more; Feb 29 → Feb 28 in non-leap years). The daily `celebrations` job notifies the person's reporting line, HR of their primary BU and the directors (`BIRTHDAY` / `WORK_ANNIVERSARY`, opens the profile) and wishes the person when they have a login (`*_WISH`); idempotent per day. Home shows a wish card for me and a "Celebrations today" card for the people I see (HR / director: their BUs; OM / RM: their tree).
 
@@ -235,6 +238,7 @@ Phase 2 rules are specified in PHASE-2-FEATURES.md §1–§11 and built as summa
 
 ### Allowances, payslips, tasks, reports
 - Allowances: RM for self or team (one request per beneficiary, one batch), OM for self; comment and/or voice note required; approver may change the amount only with a comment.
+- Allowance report (HR / director, Allowances → download icon): Excel payment files of **approved** allowances at the approved amount, by from-date period / BU / type. **APW** = IFSC starts with `IOB`, **APO** = every other bank (NFT); column order is fixed by the bank (`allowances/bank-report.ts`). People with missing / invalid bank details are left out and listed as warnings.
 - **Payslips are produced outside the app and uploaded by HR as `payslip-<empCode>.pdf` (the in-house payroll engine is cancelled).** Re-upload = new version; downloads are signed and audited.
 - Tasks: OM allots to direct-report RMs in a shared BU; RM submits Completed / Not done (reason); OM may reopen; overdue = pending after its date.
 - Performance: RM / OM / HR logins are rated 1–5 (+ optional comment) by HR (RMs and OMs in their BUs) or the director (anyone rated), at any time; no self-rating. The director enters per-person weekly values for the configurable metrics (Mileage, Employee count, Maintenance, …; Mondays, no future weeks). Everyone sees their own on My Profile; HR sees the people of their BUs; the director everyone. Drivers / loadmen and the director are not rated.
@@ -259,6 +263,7 @@ GET/POST/PATCH      /business-units, /regions, /depots                        (w
 
 GET/POST            /employees  GET /employees/next-code?businessUnitId=      (scoped; create: RM → pending, HR / director → active)
 GET/PATCH/DELETE    /employees/:id   POST /employees/:id/approve | /reject (HR, director)
+GET                 /employees/:id/joining-date-history (director)
 POST                /employees/:id/job-changes | /promotion | /business-units | /exit
 GET/POST            /employees/:id/documents   POST /documents/:id/verify | /reject   POST /uploads/presign
 
@@ -274,6 +279,7 @@ GET/POST/PATCH /leave-types, /leave-policies   GET /leave-balances?employeeId=
 
 GET/POST/PATCH /allowance-types (HR, director)
 GET/POST /allowances?scope=mine|team|approvals|all   POST /allowances/:id/approve | /reject, /allowances/batch/:batchId/approve
+GET  /allowances/bank-report?from=&to=&allowanceTypeId=   GET /allowances/bank-report/export?format=APW|APO (HR, director)
 GET  /allowances/:id/files    GET /allowances/summary?month= (HR, director)
 
 POST /payslips/upload?period= (HR, multipart)   GET /payslips?scope=mine|team|all&period=
@@ -281,7 +287,7 @@ GET  /payslips/:id/download   GET /payslips/:id/versions (HR, director)
 
 POST /tasks (OM)   GET /tasks?scope=allotted|assigned|all   POST /tasks/:id/submit (RM) | /reopen (OM)
 
-GET/POST/PATCH /performance-metrics (writes: director)   GET /performance/people (HR, director)
+GET/POST/PATCH/DELETE /performance-metrics (writes: director)   GET /performance/people (HR, director)
 GET  /performance/employees/:employeeId   POST /performance/employees/:employeeId/ratings (HR, director)
 PUT  /performance/employees/:employeeId/weeks/:weekStart (director)
 
@@ -381,6 +387,7 @@ Still open (all built as settings / `TODO(business)`, listed in docs/phase-2-sum
 - Attendance edit window length; leave types, quotas, accrual details, sandwich rule, cross-year leave.
 - Allowance types and limits; how far ahead tasks may be allotted; payslip upload for future months.
 - Performance: metric units (is Maintenance a cost or a score?); should OMs see their RMs' ratings; should HR enter weekly values or rate other HRs.
+- Does an on-duty (OD) day count as one shift; should paid allowances be tracked (a period can be exported to the bank twice today).
 - Password policy; present-% formula; report range limit and file retention.
 - Payslip notice channel and WhatsApp/SMS provider; integrations (biometric, GPS / telematics, Tally, bank file format).
 
@@ -427,3 +434,8 @@ Still open (all built as settings / `TODO(business)`, listed in docs/phase-2-sum
 - 2026-12-05 Employee ID edit (user request): only the director may change `empCode` via `PATCH /employees/:id` (BU prefix of the primary BU, unique case-insensitively; for a login it is also the sign-in ID). The edit screen shows the field to the director only.
 - 2026-12-05 Attendance report rows (screen, xlsx, PDF) are ordered by employee ID, number-aware (NLS002 < NLS010 < NLS1000), instead of by name (user request).
 - 2026-12-16 (user request) The director marks missed attendance for anyone, any past date (`/attendance/director/day`, `/attendance/director/bulk`; audit action `attendance.directorMark`); no edit window for the director. Birthdays / work anniversaries: `celebrations` module + daily job (in the nightly workflow), home widgets; ages are never returned. Editing an employee's name / phone now updates their login (and a user's phone edit updates the employee), so the app never shows a stale login name.
+- 2026-12-24 (user request) **"Depot" is shown as "Division"** in every label, message and export; tables, columns, API fields and paths, error codes and code identifiers keep `depot`. "Muster" is shown as "Master".
+- 2026-12-24 Allowance types Weekly Salary, Adhoc Advance and Weekly Advance added and Batta deactivated by migration `20261224110000` (past Batta requests are unchanged). Bank payment files APW / APO added (see §7).
+- 2026-12-24 Attendance statuses `ONE_AND_HALF_SHIFT` / `DOUBLE_SHIFT`. App builds before 1.1.0 cannot read these values, so everyone must update.
+- 2026-12-24 Metrics are soft-deleted (`deletedAt`, code suffixed `-DEL-…` so it can be reused); past weeks keep showing their values.
+- 2026-12-24 The director corrects joining dates. This is the one exception to "never update a past job row": the first row's `effectiveFrom` follows the corrected date.

@@ -80,7 +80,7 @@ async function findDutyInScope(user: AuthUser, id: string, db: Db = prisma) {
 
 async function assertVehicleFree(db: Db, vehicleId: string, depotId: string, start: Date, end: Date, exceptDutyId?: string) {
   const vehicle = await db.vehicle.findFirst({ where: { id: vehicleId, depotId, deletedAt: null } });
-  if (!vehicle) throw Errors.validation([{ path: ['vehicleId'], message: 'Vehicle not found at this depot' }]);
+  if (!vehicle) throw Errors.validation([{ path: ['vehicleId'], message: 'Vehicle not found at this division' }]);
   if (vehicle.status !== 'ACTIVE') throw Errors.conflict('VEHICLE_NOT_AVAILABLE', `Vehicle ${vehicle.regNo} is ${vehicle.status.toLowerCase().replace('_', ' ')}`);
   const clash = await db.duty.findFirst({
     where: { vehicleId, status: { not: 'CANCELLED' }, scheduledStart: { lt: end }, scheduledEnd: { gt: start }, ...(exceptDutyId ? { id: { not: exceptDutyId } } : {}) },
@@ -116,7 +116,7 @@ export async function createDuty(user: AuthUser, body: z.infer<typeof DutyCreate
   let { startTime, endTime, crossesMidnight, routeId } = body;
   if (body.templateId) {
     const t = await prisma.dutyTemplate.findFirst({ where: { id: body.templateId, depotId: body.depotId, deletedAt: null } });
-    if (!t) throw Errors.validation([{ path: ['templateId'], message: 'Template not found at this depot' }]);
+    if (!t) throw Errors.validation([{ path: ['templateId'], message: 'Template not found at this division' }]);
     startTime ??= t.startTime;
     endTime ??= t.endTime;
     crossesMidnight ??= t.crossesMidnight;
@@ -245,7 +245,7 @@ async function checkAssignment(
   }
   const job = await getJobAsOf(employee.id, date, db);
   // TODO(business): may an employee be borrowed from another depot for a duty?
-  if (!job || job.depotId !== duty.depotId) return fail('EMPLOYEE_NOT_IN_DEPOT', 'The employee does not work at this depot on that date');
+  if (!job || job.depotId !== duty.depotId) return fail('EMPLOYEE_NOT_IN_DEPOT', 'The employee does not work at this division on that date');
   if (!allowedFor(rules, role).includes(employee.category)) {
     return fail('ROLE_NOT_ALLOWED', `A ${employee.category.toLowerCase().replace('_', ' ')} cannot be assigned as ${role.toLowerCase().replace('_', ' ')}`);
   }
@@ -343,7 +343,7 @@ export async function getSpares(user: AuthUser, q: z.infer<typeof SpareQuery>) {
   await assertDepotAccess(prisma, user, q.depotId);
   const rules = await loadRules(prisma);
   const duty = q.dutyId ? await findDutyInScope(user, q.dutyId) : null;
-  if (duty && duty.depotId !== q.depotId) throw Errors.validation([{ path: ['dutyId'], message: 'Duty is at another depot' }]);
+  if (duty && duty.depotId !== q.depotId) throw Errors.validation([{ path: ['dutyId'], message: 'Duty is at another division' }]);
 
   // Only staff the user may roster (RM: their team; OM: their RMs' teams; HR / director: everyone).
   const visible = await visibleEmployeeIds(prisma, user, 'roster', q.date);

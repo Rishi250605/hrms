@@ -9,15 +9,15 @@ All URIs are relative to */api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**attendanceReport**](ReportsApi.md#attendancereport) | **GET** /reports/attendance | Attendance muster and per-employee summary (scoped by §11)
-[**exportAttendanceReport**](ReportsApi.md#exportattendancereport) | **GET** /reports/attendance/export | Excel (muster + summary sheets) or PDF (landscape muster) download
+[**attendanceReport**](ReportsApi.md#attendancereport) | **GET** /reports/attendance | Attendance master sheet and per-employee summary (scoped by §11)
+[**exportAttendanceReport**](ReportsApi.md#exportattendancereport) | **GET** /reports/attendance/export | Excel (master + summary sheets) or PDF (landscape master) download
 [**getDashboard**](ReportsApi.md#getdashboard) | **GET** /reports/dashboard | Home screen cards per business unit and my pending items
 
 
 # **attendanceReport**
 > AttendanceReport attendanceReport(businessUnitId, from, to, role, employeeId, status, approvalState)
 
-Attendance muster and per-employee summary (scoped by §11)
+Attendance master sheet and per-employee summary (scoped by §11)
 
 Any authenticated manager.
 
@@ -72,7 +72,7 @@ Name | Type | Description  | Notes
 # **exportAttendanceReport**
 > ReportFile exportAttendanceReport(format, businessUnitId, from, to, role, employeeId, status, approvalState)
 
-Excel (muster + summary sheets) or PDF (landscape muster) download
+Excel (master + summary sheets) or PDF (landscape master) download
 
 Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.  Any authenticated manager.
 

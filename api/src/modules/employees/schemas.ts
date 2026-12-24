@@ -2,6 +2,7 @@ import { registry, z } from '../../lib/openapi.js';
 import { IsoDate, PageQuery } from '../../lib/schemas.js';
 import { DocumentStatus, DocumentType, EmployeeCategory, EmployeeStatus, EmploymentType, Gender, PreferredChannel } from '../../generated/prisma/enums.js';
 import { EmpCodeSchema, PhoneSchema } from '../auth/schemas.js';
+import { BANK_ACCOUNT_PATTERN, IFSC_PATTERN } from './constants.js';
 import { BusinessUnitMembership, PersonRef, RoleSchema } from '../users/schemas.js';
 
 export const EmployeeCategorySchema = registry.register('EmployeeCategory', z.enum(EmployeeCategory));
@@ -123,11 +124,11 @@ const Ifsc = z
   .string()
   .trim()
   .toUpperCase()
-  .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'Invalid IFSC');
+  .regex(IFSC_PATTERN, 'Invalid IFSC');
 const BankAccount = z
   .string()
   .trim()
-  .regex(/^\d{9,18}$/, 'Invalid account number');
+  .regex(BANK_ACCOUNT_PATTERN, 'Invalid account number');
 const Name = z.string().trim().min(2).max(120);
 
 export const JobInput = registry.register(
@@ -181,6 +182,9 @@ export const EmployeeUpdateBody = registry.register(
     empCode: EmpCodeSchema.optional().openapi({
       description: 'Director only: change the Employee ID (BU code + digits; also the login ID of a manager)',
     }),
+    joiningDate: IsoDate.optional().openapi({
+      description: 'Director only. Not before 1950 or the date of birth, not after the exit date, a later job row or existing attendance / duties',
+    }),
     fullName: Name.optional(),
     phone: PhoneSchema.optional(),
     altPhone: PhoneSchema.nullable().optional(),
@@ -207,6 +211,13 @@ export const EmployeeUpdateBody = registry.register(
       .nullable()
       .optional(),
     status: z.enum(['ACTIVE', 'SUSPENDED']).optional().openapi({ description: 'Suspend / reinstate. Exits go through POST /employees/{id}/exit.' }),
+  }),
+);
+
+export const JoiningDateHistory = registry.register(
+  'JoiningDateHistory',
+  z.object({
+    items: z.array(z.object({ from: IsoDate, to: IsoDate, changedByName: z.string(), changedAt: z.string().datetime() })).openapi({ description: 'Newest first' }),
   }),
 );
 

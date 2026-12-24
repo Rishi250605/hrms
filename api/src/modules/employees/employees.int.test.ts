@@ -228,3 +228,44 @@ describe('logins stay in step with their employee record', () => {
     expect(await prisma.auditLog.count({ where: { action: 'user.update', entityId: h.rm.user.id } })).toBe(1);
   });
 });
+
+describe('joining date (director only)', () => {
+  const patch = (who: { headers: Headers }, id: string, body: object) => request(app).patch(`${api}/employees/${id}`).set(who.headers).send(body);
+  const history = (who: { headers: Headers }, id: string) => request(app).get(`${api}/employees/${id}/joining-date-history`).set(who.headers);
+
+  it('the director changes it; the first job row follows and the history shows from / to / who / when', async () => {
+    for (const who of [h.hr, h.rm]) expect((await patch(who, h.d1.id, { joiningDate: '2024-06-01' })).status).toBe(403);
+    const res = await patch(h.director, h.d1.id, { joiningDate: '2024-06-01' });
+    expect(res.status).toBe(200);
+    expect(res.body.joiningDate).toBe('2024-06-01');
+    expect(res.body.currentJob.effectiveFrom).toBe('2024-06-01');
+    expect(await getJobAsOf(h.d1.id, '2024-06-01')).not.toBeNull();
+    expect((await patch(h.director, h.d1.id, { joiningDate: '2025-03-01' })).status).toBe(200);
+    // Saving the same date again is not a change.
+    expect((await patch(h.director, h.d1.id, { joiningDate: '2025-03-01' })).status).toBe(200);
+    const log = await history(h.director, h.d1.id);
+    expect(log.body.items).toEqual([
+      { from: '2024-06-01', to: '2025-03-01', changedByName: 'Director', changedAt: expect.any(String) },
+      { from: '2025-01-01', to: '2024-06-01', changedByName: 'Director', changedAt: expect.any(String) },
+    ]);
+    expect((await history(h.hr, h.d1.id)).status).toBe(403);
+    // A manager's record too.
+    expect((await patch(h.director, h.rm.employeeId, { joiningDate: '2024-01-15' })).body.joiningDate).toBe('2024-01-15');
+  });
+
+  it('refuses impossible dates and dates after existing records', async () => {
+    expect((await patch(h.director, h.d1.id, { joiningDate: '2025-02-30' })).status).toBe(400);
+    expect((await patch(h.director, h.d1.id, { joiningDate: '1900-01-01' })).status).toBe(400);
+    expect((await patch(h.director, h.d1.id, { dob: '1990-05-05', joiningDate: '1989-01-01' })).status).toBe(400);
+    await prisma.employee.update({ where: { id: h.d2.id }, data: { exitDate: toDbDate('2025-12-31') } });
+    expect((await patch(h.director, h.d2.id, { joiningDate: '2026-01-01' })).status).toBe(400);
+
+    await prisma.attendanceMark.create({
+      data: { employeeId: h.d1.id, businessUnitId: org.nls.id, date: toDbDate('2025-02-10'), status: 'PRESENT', approvalState: 'APPROVED', source: 'MANAGER', markedById: h.rm.user.id, markedAt: new Date() },
+    });
+    const late = await patch(h.director, h.d1.id, { joiningDate: '2025-02-11' });
+    expect(late.status).toBe(409);
+    expect(late.body.error).toMatchObject({ code: 'JOINING_DATE_AFTER_RECORDS', details: { earliest: '2025-02-10' } });
+    expect((await patch(h.director, h.d1.id, { joiningDate: '2025-02-10' })).status).toBe(200);
+  });
+});

@@ -309,7 +309,7 @@ class RosterApi {
     );
   }
 
-  /// Day view of a depot: duties with crew, vehicle and route
+  /// Day view of a division: duties with crew, vehicle and route
   /// Any authenticated manager.
   ///
   /// Parameters:
@@ -394,7 +394,7 @@ class RosterApi {
     );
   }
 
-  /// Available spares from the depot pool (documents valid, not on leave, free)
+  /// Available spares from the division pool (documents valid, not on leave, free)
   /// Any authenticated manager.
   ///
   /// Parameters:

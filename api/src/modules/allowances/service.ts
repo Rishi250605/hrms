@@ -286,6 +286,7 @@ export async function listAllowances(user: AuthUser, q: z.infer<typeof Allowance
   }
   if (q.status) and.push({ status: q.status });
   if (q.batchId) and.push({ batchId: q.batchId });
+  if (q.allowanceTypeId) and.push({ allowanceTypeId: q.allowanceTypeId });
   if (q.from) and.push({ toDate: { gte: toDbDate(q.from) } });
   if (q.to) and.push({ fromDate: { lte: toDbDate(q.to) } });
   const rows = await prisma.allowanceRequest.findMany({

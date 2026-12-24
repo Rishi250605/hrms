@@ -56,6 +56,10 @@ class SelfMarkBody {
 enum SelfMarkBodyStatusEnum {
   @JsonValue(r'PRESENT')
   PRESENT(r'PRESENT'),
+  @JsonValue(r'ONE_AND_HALF_SHIFT')
+  ONE_AND_HALF_SHIFT(r'ONE_AND_HALF_SHIFT'),
+  @JsonValue(r'DOUBLE_SHIFT')
+  DOUBLE_SHIFT(r'DOUBLE_SHIFT'),
   @JsonValue(r'ABSENT')
   ABSENT(r'ABSENT'),
   @JsonValue(r'HALF_DAY')

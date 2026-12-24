@@ -12,17 +12,22 @@ import type { Report } from './service.js';
 
 /** Excel / PDF downloads of the attendance report (§9.1): generated server-side, stored privately, signed URL, audited. */
 
-const FILL: Record<string, string> = { P: 'FFC8E6C9', A: 'FFFFCDD2', HD: 'FFFFE0B2', L: 'FFBBDEFB', OD: 'FFD1C4E9', WO: 'FFE0E0E0', H: 'FFE0E0E0' };
+const FILL: Record<string, string> = { P: 'FFC8E6C9', '1.5P': 'FFA5D6A7', '2P': 'FF81C784', A: 'FFFFCDD2', HD: 'FFFFE0B2', L: 'FFBBDEFB', OD: 'FFD1C4E9', WO: 'FFE0E0E0', H: 'FFE0E0E0' };
+/** Depots are called divisions everywhere users look; the stored category keeps its name. */
+const roleText = (r: Report['rows'][number]) => (r.employee.role ?? r.employee.category).replace('DEPOT_STAFF', 'DIVISION_STAFF');
 const baseCode = (c: string) => c.replace(/[*!]$/, '');
 
 const SUMMARY_COLUMNS: [keyof Report['rows'][number]['summary'], string][] = [
   ['present', 'Present'],
+  ['oneAndHalfShift', '1.5 shifts (1.5P)'],
+  ['doubleShift', '2 shifts (2P)'],
   ['absent', 'Absent'],
   ['halfDay', 'Half days'],
   ['leave', 'Leave'],
   ['onDuty', 'On duty'],
   ['weeklyOff', 'Weekly off'],
   ['holiday', 'Holiday'],
+  ['totalShifts', 'Total shifts'],
   ['pending', 'Pending approval'],
   ['rejected', 'Rejected'],
   ['notMarked', 'Not marked'],
@@ -42,15 +47,15 @@ export async function toXlsx(report: Report, by: string): Promise<Buffer> {
   wb.created = new Date(report.generatedAt);
   const h = header(report, by);
 
-  const muster = wb.addWorksheet('Muster', { views: [{ state: 'frozen', xSplit: 4, ySplit: 5 }] });
-  muster.addRow([h.title]).font = { bold: true, size: 14 };
-  muster.addRow([h.period]);
-  muster.addRow([h.generated]);
-  muster.addRow([LEGEND.map((l) => `${l.code} = ${l.label}`).join('   ')]).font = { italic: true, size: 9 };
-  const head = muster.addRow(['Emp code', 'Name', 'Role', 'BU', ...report.days.map((d) => Number(d.slice(8)))]);
+  const master = wb.addWorksheet('Master', { views: [{ state: 'frozen', xSplit: 4, ySplit: 5 }] });
+  master.addRow([h.title]).font = { bold: true, size: 14 };
+  master.addRow([h.period]);
+  master.addRow([h.generated]);
+  master.addRow([LEGEND.map((l) => `${l.code} = ${l.label}`).join('   ')]).font = { italic: true, size: 9 };
+  const head = master.addRow(['Emp code', 'Name', 'Role', 'BU', ...report.days.map((d) => Number(d.slice(8)))]);
   head.font = { bold: true };
   for (const r of report.rows) {
-    const row = muster.addRow([r.employee.empCode, r.employee.name, r.employee.role ?? r.employee.category, r.businessUnitCode ?? '', ...r.codes]);
+    const row = master.addRow([r.employee.empCode, r.employee.name, roleText(r), r.businessUnitCode ?? '', ...r.codes]);
     r.codes.forEach((c, i) => {
       const fill = FILL[baseCode(c)];
       const cell = row.getCell(5 + i);
@@ -60,11 +65,11 @@ export async function toXlsx(report: Report, by: string): Promise<Buffer> {
       if (c.endsWith('!')) cell.font = { strike: true, color: { argb: 'FFB71C1C' } };
     });
   }
-  muster.getColumn(1).width = 11;
-  muster.getColumn(2).width = 26;
-  muster.getColumn(3).width = 20;
-  muster.getColumn(4).width = 7;
-  report.days.forEach((_, i) => (muster.getColumn(5 + i).width = 4.5));
+  master.getColumn(1).width = 11;
+  master.getColumn(2).width = 26;
+  master.getColumn(3).width = 20;
+  master.getColumn(4).width = 7;
+  report.days.forEach((_, i) => (master.getColumn(5 + i).width = 5.5));
 
   const summary = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 4 }] });
   summary.addRow([h.title]).font = { bold: true, size: 14 };
@@ -72,7 +77,7 @@ export async function toXlsx(report: Report, by: string): Promise<Buffer> {
   summary.addRow([h.generated]);
   summary.addRow(['Emp code', 'Name', 'Role', 'BU', ...SUMMARY_COLUMNS.map(([, l]) => l)]).font = { bold: true };
   for (const r of report.rows) {
-    summary.addRow([r.employee.empCode, r.employee.name, r.employee.role ?? r.employee.category, r.businessUnitCode ?? '', ...SUMMARY_COLUMNS.map(([k]) => r.summary[k])]);
+    summary.addRow([r.employee.empCode, r.employee.name, roleText(r), r.businessUnitCode ?? '', ...SUMMARY_COLUMNS.map(([k]) => r.summary[k])]);
   }
   summary.columns.forEach((c, i) => (c.width = i === 1 ? 26 : i < 4 ? 12 : 10));
   return Buffer.from(await wb.xlsx.writeBuffer());
@@ -91,20 +96,26 @@ export function toPdf(report: Report, by: string): Promise<Buffer> {
   const left = doc.page.margins.left;
   const width = doc.page.width - left - doc.page.margins.right;
   const fixed = [52, 130, 64];
-  const totals = ['P', 'A', 'HD', 'L', 'OD'];
-  const dayW = (width - fixed.reduce((a, b) => a + b, 0) - totals.length * 22) / report.days.length;
+  const totals = ['P', '1.5P', '2P', 'A', 'HD', 'L', 'OD', 'Shifts'];
+  const totalW = totals.map((t) => (t === 'Shifts' ? 30 : 22));
+  const dayW = (width - fixed.reduce((a, b) => a + b, 0) - totalW.reduce((a, b) => a + b, 0)) / report.days.length;
   const rowH = 13;
-  const cols = [...fixed, ...report.days.map(() => dayW), ...totals.map(() => 22)];
+  const cols = [...fixed, ...report.days.map(() => dayW), ...totalW];
+
+  // Day cells must fit "1.5P*" (about 2.5 em), also in a two-month report.
+  const isDay = (i: number) => i >= fixed.length && i < fixed.length + report.days.length;
+  const dayFont = Math.min(7, (dayW - 2) / 2.6);
 
   const drawRow = (cells: string[], y: number, opts: { bold?: boolean; fills?: (string | undefined)[] } = {}) => {
     let x = left;
-    doc.font(opts.bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(7);
+    doc.font(opts.bold ? 'Helvetica-Bold' : 'Helvetica');
     cells.forEach((text, i) => {
       const w = cols[i]!;
       const fill = opts.fills?.[i];
       if (fill) doc.rect(x, y, w, rowH).fill(`#${fill.slice(2)}`).fillColor('black');
       doc.rect(x, y, w, rowH).lineWidth(0.3).strokeColor('#9e9e9e').stroke();
-      doc.fillColor('black').text(text, x + 2, y + 3, { width: w - 4, height: rowH - 2, align: i < 3 ? 'left' : 'center', lineBreak: false, ellipsis: true });
+      const pad = isDay(i) ? 1 : 2;
+      doc.fontSize(isDay(i) ? dayFont : 7).fillColor('black').text(text, x + pad, y + 3, { width: w - 2 * pad, height: rowH - 2, align: i < 3 ? 'left' : 'center', lineBreak: false, ellipsis: true });
       x += w;
     });
   };
@@ -125,7 +136,7 @@ export function toPdf(report: Report, by: string): Promise<Buffer> {
     }
     const s = r.summary;
     drawRow(
-      [r.employee.empCode, r.employee.name, (r.employee.role ?? r.employee.category).replace(/_/g, ' '), ...r.codes, String(s.present), String(s.absent), String(s.halfDay), String(s.leave), String(s.onDuty)],
+      [r.employee.empCode, r.employee.name, roleText(r).replace(/_/g, ' '), ...r.codes, String(s.present), String(s.oneAndHalfShift), String(s.doubleShift), String(s.absent), String(s.halfDay), String(s.leave), String(s.onDuty), String(s.totalShifts)],
       y,
       { fills: [undefined, undefined, undefined, ...r.codes.map((c) => FILL[baseCode(c)])] },
     );

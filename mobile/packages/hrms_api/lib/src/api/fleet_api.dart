@@ -766,7 +766,7 @@ class FleetApi {
     );
   }
 
-  /// Update a vehicle (status, depot, …)
+  /// Update a vehicle (status, division, …)
   /// Any authenticated manager.
   ///
   /// Parameters:

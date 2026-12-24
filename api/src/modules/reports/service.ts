@@ -6,16 +6,19 @@ import type { AuthUser } from '../../lib/context.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { AttendanceStatus } from '../../generated/prisma/enums.js';
 import { employeeWhere, scopeFor } from '../access/scope.js';
+import { SHIFT_VALUE } from '../attendance/shifts.js';
 import type { AttendanceReport, AttendanceReportQuery } from './schemas.js';
 import { MAX_REPORT_DAYS } from './schemas.js';
 
 /**
- * Attendance muster + summary (PHASE-2-FEATURES §9.1). Scope = §11 "Reports": RM self + team,
+ * Attendance master + summary (PHASE-2-FEATURES §9.1). Scope = §11 "Reports": RM self + team,
  * OM self + RMs + RMs' teams, HR / director everyone in their business units.
  */
 
 export const STATUS_CODE: Record<AttendanceStatus, string> = {
   PRESENT: 'P',
+  ONE_AND_HALF_SHIFT: '1.5P',
+  DOUBLE_SHIFT: '2P',
   ABSENT: 'A',
   HALF_DAY: 'HD',
   ON_LEAVE: 'L',
@@ -25,6 +28,8 @@ export const STATUS_CODE: Record<AttendanceStatus, string> = {
 };
 export const LEGEND = [
   { code: 'P', label: 'Present' },
+  { code: '1.5P', label: '1.5 shifts' },
+  { code: '2P', label: '2 shifts' },
   { code: 'A', label: 'Absent' },
   { code: 'HD', label: 'Half day' },
   { code: 'L', label: 'Leave' },
@@ -119,7 +124,7 @@ export async function attendanceReport(user: AuthUser, q: Query): Promise<Report
     if (filtered && own.size === 0) continue;
     const joined = fromDbDate(e.joiningDate);
     const exited = e.exitDate ? fromDbDate(e.exitDate) : null;
-    const s: Summary = { present: 0, absent: 0, halfDay: 0, leave: 0, onDuty: 0, weeklyOff: 0, holiday: 0, pending: 0, rejected: 0, notMarked: 0 };
+    const s: Summary = { present: 0, oneAndHalfShift: 0, doubleShift: 0, absent: 0, halfDay: 0, leave: 0, onDuty: 0, weeklyOff: 0, holiday: 0, totalShifts: 0, pending: 0, rejected: 0, notMarked: 0 };
     const codes = days.map((d) => {
       const m = own.get(d);
       if (!m) {
@@ -135,10 +140,11 @@ export async function attendanceReport(user: AuthUser, q: Query): Promise<Report
         s.rejected += 1;
         return `${code}!`;
       }
-      const key = ({ PRESENT: 'present', ABSENT: 'absent', HALF_DAY: 'halfDay', ON_LEAVE: 'leave', ON_DUTY: 'onDuty', WEEKLY_OFF: 'weeklyOff', HOLIDAY: 'holiday' } as const)[
+      const key = ({ PRESENT: 'present', ONE_AND_HALF_SHIFT: 'oneAndHalfShift', DOUBLE_SHIFT: 'doubleShift', ABSENT: 'absent', HALF_DAY: 'halfDay', ON_LEAVE: 'leave', ON_DUTY: 'onDuty', WEEKLY_OFF: 'weeklyOff', HOLIDAY: 'holiday' } as const)[
         m.status as AttendanceStatus
       ];
       s[key] += 1;
+      s.totalShifts += SHIFT_VALUE[m.status as AttendanceStatus];
       return code;
     });
     rows.push({

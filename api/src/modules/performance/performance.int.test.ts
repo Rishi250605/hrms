@@ -139,3 +139,34 @@ describe('visibility — self · HR in their BUs · director all', () => {
     expect((await request(app).post(`${api}/performance-metrics`).set(h.director.headers).send({ code: 'MILEAGE', name: 'Again' })).status).toBe(409);
   });
 });
+
+describe('metric management (director)', () => {
+  it('only the director adds, edits and deletes', async () => {
+    const path = `${api}/performance-metrics`;
+    for (const who of [h.hr, h.om, h.rm]) {
+      expect((await request(app).post(path).set(who.headers).send({ code: 'TRIPS', name: 'Trips' })).status).toBe(403);
+      expect((await request(app).patch(`${path}/${metrics.MILEAGE}`).set(who.headers).send({ name: 'Km' })).status).toBe(403);
+      expect((await request(app).delete(`${path}/${metrics.MILEAGE}`).set(who.headers)).status).toBe(403);
+      expect((await request(app).get(path).set(who.headers)).status).toBe(200);
+    }
+  });
+
+  it('deleting hides the metric but keeps past weekly values; the code can be used again', async () => {
+    const path = `${api}/performance-metrics`;
+    const last = addDays(thisWeek, -7);
+    await putWeek(h.director, h.rm, last, [{ metricId: metrics.MILEAGE, value: 4.5 }]);
+    await putWeek(h.director, h.rm, thisWeek, [{ metricId: metrics.MAINTENANCE, value: 100 }]);
+    expect((await request(app).delete(`${path}/${metrics.MILEAGE}`).set(h.director.headers)).status).toBe(204);
+    expect((await request(app).delete(`${path}/${metrics.MILEAGE}`).set(h.director.headers)).status).toBe(404);
+    expect((await request(app).patch(`${path}/${metrics.MILEAGE}`).set(h.director.headers).send({ isActive: true })).status).toBe(404);
+    const list = await request(app).get(path).set(h.director.headers);
+    expect(list.body.items.map((m: { name: string }) => m.name)).toEqual(['Employee count', 'Maintenance']);
+
+    const weeks = (await summary(h.rm, h.rm)).body.weeks as { weekStart: string; values: { name: string; value: number | null }[] }[];
+    expect(weeks.find((w) => w.weekStart === last)!.values).toContainEqual(expect.objectContaining({ name: 'Mileage', value: 4.5 }));
+    expect(weeks.find((w) => w.weekStart === thisWeek)!.values.map((v) => v.name)).not.toContain('Mileage');
+    expect((await putWeek(h.director, h.rm, thisWeek, [{ metricId: metrics.MILEAGE, value: 5 }])).status).toBe(422);
+    expect((await request(app).post(path).set(h.director.headers).send({ code: 'MILEAGE', name: 'Mileage v2' })).status).toBe(201);
+    expect(await prisma.auditLog.count({ where: { action: 'performanceMetric.delete', actorUserId: h.director.user.id } })).toBe(1);
+  });
+});

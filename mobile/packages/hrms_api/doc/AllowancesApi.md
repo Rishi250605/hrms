@@ -9,17 +9,68 @@ All URIs are relative to */api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**allowanceBankReport**](AllowancesApi.md#allowancebankreport) | **GET** /allowances/bank-report | Approved allowances split by bank (APW: IOB, APO: others), with warnings for incomplete bank details
 [**allowanceMonthlySummary**](AllowancesApi.md#allowancemonthlysummary) | **GET** /allowances/summary | Monthly totals per business unit
 [**approveAllowance**](AllowancesApi.md#approveallowance) | **POST** /allowances/{id}/approve | Approve (optionally a different amount, with a comment)
 [**approveAllowanceBatch**](AllowancesApi.md#approveallowancebatch) | **POST** /allowances/batch/{batchId}/approve | Approve a whole batch at the requested amounts
 [**createAllowance**](AllowancesApi.md#createallowance) | **POST** /allowances | Raise an allowance (RM: self or team, one request per beneficiary; OM: self)
 [**createAllowanceType**](AllowancesApi.md#createallowancetype) | **POST** /allowance-types | Add an allowance type
+[**exportAllowanceBankReport**](AllowancesApi.md#exportallowancebankreport) | **GET** /allowances/bank-report/export | Excel payment file in APW or APO format
 [**getAllowanceFiles**](AllowancesApi.md#getallowancefiles) | **GET** /allowances/{id}/files | Signed URLs of the voice note and receipt (≤ 10 min, audited)
 [**listAllowanceTypes**](AllowancesApi.md#listallowancetypes) | **GET** /allowance-types | Allowance types
 [**listAllowances**](AllowancesApi.md#listallowances) | **GET** /allowances | Allowance requests: mine, my team, waiting for me, or all (HR / director)
 [**rejectAllowance**](AllowancesApi.md#rejectallowance) | **POST** /allowances/{id}/reject | Reject (reason required)
 [**updateAllowanceType**](AllowancesApi.md#updateallowancetype) | **PATCH** /allowance-types/{id} | Change, limit or deactivate an allowance type
 
+
+# **allowanceBankReport**
+> AllowanceBankReport allowanceBankReport(from, to, businessUnitId, allowanceTypeId)
+
+Approved allowances split by bank (APW: IOB, APO: others), with warnings for incomplete bank details
+
+Roles: HR, DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getAllowancesApi();
+final String from = 2026-11-09; // String | Allowances whose from-date is in this period (inclusive)
+final String to = 2026-11-09; // String | Calendar date (IST business date)
+final String businessUnitId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String allowanceTypeId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.allowanceBankReport(from, to, businessUnitId, allowanceTypeId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AllowancesApi->allowanceBankReport: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **from** | **String**| Allowances whose from-date is in this period (inclusive) | 
+ **to** | **String**| Calendar date (IST business date) | 
+ **businessUnitId** | **String**|  | [optional] 
+ **allowanceTypeId** | **String**|  | [optional] 
+
+### Return type
+
+[**AllowanceBankReport**](AllowanceBankReport.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **allowanceMonthlySummary**
 > AllowanceSummary allowanceMonthlySummary(month, businessUnitId)
@@ -240,6 +291,57 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **exportAllowanceBankReport**
+> AllowanceBankFile exportAllowanceBankReport(from, to, format, businessUnitId, allowanceTypeId)
+
+Excel payment file in APW or APO format
+
+Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.  Roles: HR, DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getAllowancesApi();
+final String from = 2026-11-09; // String | Allowances whose from-date is in this period (inclusive)
+final String to = 2026-11-09; // String | Calendar date (IST business date)
+final String format = format_example; // String | APW: IOB accounts (IFSC starts with IOB); APO: other banks
+final String businessUnitId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String allowanceTypeId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.exportAllowanceBankReport(from, to, format, businessUnitId, allowanceTypeId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AllowancesApi->exportAllowanceBankReport: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **from** | **String**| Allowances whose from-date is in this period (inclusive) | 
+ **to** | **String**| Calendar date (IST business date) | 
+ **format** | **String**| APW: IOB accounts (IFSC starts with IOB); APO: other banks | 
+ **businessUnitId** | **String**|  | [optional] 
+ **allowanceTypeId** | **String**|  | [optional] 
+
+### Return type
+
+[**AllowanceBankFile**](AllowanceBankFile.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getAllowanceFiles**
 > AllowanceFiles getAllowanceFiles(id)
 
@@ -323,7 +425,7 @@ This endpoint does not need any parameter.
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listAllowances**
-> AllowancePage listAllowances(cursor, limit, scope, status, businessUnitId, batchId, from, to)
+> AllowancePage listAllowances(cursor, limit, scope, status, businessUnitId, batchId, allowanceTypeId, from, to)
 
 Allowance requests: mine, my team, waiting for me, or all (HR / director)
 
@@ -340,11 +442,12 @@ final String scope = scope_example; // String | mine: raised by me or for me; te
 final RequestStatus status = ; // RequestStatus | 
 final String businessUnitId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final String batchId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String allowanceTypeId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final String from = 2026-11-09; // String | Calendar date (IST business date)
 final String to = 2026-11-09; // String | Calendar date (IST business date)
 
 try {
-    final response = api.listAllowances(cursor, limit, scope, status, businessUnitId, batchId, from, to);
+    final response = api.listAllowances(cursor, limit, scope, status, businessUnitId, batchId, allowanceTypeId, from, to);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling AllowancesApi->listAllowances: $e\n');
@@ -361,6 +464,7 @@ Name | Type | Description  | Notes
  **status** | [**RequestStatus**](.md)|  | [optional] 
  **businessUnitId** | **String**|  | [optional] 
  **batchId** | **String**|  | [optional] 
+ **allowanceTypeId** | **String**|  | [optional] 
  **from** | **String**| Calendar date (IST business date) | [optional] 
  **to** | **String**| Calendar date (IST business date) | [optional] 
 

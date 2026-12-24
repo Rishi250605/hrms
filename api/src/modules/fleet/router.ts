@@ -40,14 +40,14 @@ export const vehiclesRouter = new ModuleRouter('/vehicles', 'Fleet')
     access: editors,
     body: VehicleCreateBody,
     response: { status: 201, description: 'Created', schema: VehicleItem },
-    errors: { 404: 'Depot not found / out of scope', 409: 'Registration already exists' },
+    errors: { 404: 'Division not found / out of scope', 409: 'Registration already exists' },
     handler: c.createVehicle,
   })
   .route({
     method: 'patch',
     path: '/:id',
     operationId: 'updateVehicle',
-    summary: 'Update a vehicle (status, depot, …)',
+    summary: 'Update a vehicle (status, division, …)',
     access: editors,
     params: IdParams,
     body: VehicleUpdateBody,
@@ -75,7 +75,7 @@ export const routesRouter = new ModuleRouter('/routes', 'Fleet')
     access: editors,
     body: RouteCreateBody,
     response: { status: 201, description: 'Created', schema: RouteItem },
-    errors: { 404: 'Depot not found / out of scope', 409: 'Code already exists' },
+    errors: { 404: 'Division not found / out of scope', 409: 'Code already exists' },
     handler: c.createRoute,
   })
   .route({
@@ -110,7 +110,7 @@ export const dutyTemplatesRouter = new ModuleRouter('/duty-templates', 'Fleet')
     access: editors,
     body: DutyTemplateCreateBody,
     response: { status: 201, description: 'Created', schema: DutyTemplateItem },
-    errors: { 404: 'Depot not found / out of scope' },
+    errors: { 404: 'Division not found / out of scope' },
     handler: c.createTemplate,
   })
   .route({

@@ -56,6 +56,17 @@ export const performanceMetricsRouter = new ModuleRouter('/performance-metrics',
     response: { status: 200, description: 'Updated', schema: PerformanceMetricItem },
     errors: { 404: 'Not found' },
     handler: (i: In<typeof PerformanceMetricUpdateBody, undefined, typeof IdParams>, req: Request) => s.updateMetric(i.params.id, i.body, contextOf(req)),
+  })
+  .route({
+    method: 'delete',
+    path: '/:id',
+    operationId: 'deletePerformanceMetric',
+    summary: 'Delete a weekly metric (past weekly values are kept and still shown)',
+    access: director,
+    params: IdParams,
+    response: { status: 204, description: 'Deleted' },
+    errors: { 404: 'Not found' },
+    handler: (i: In<undefined, undefined, typeof IdParams>, req: Request) => s.deleteMetric(i.params.id, contextOf(req)),
   });
 
 export const performanceRouter = new ModuleRouter('/performance', 'Performance')

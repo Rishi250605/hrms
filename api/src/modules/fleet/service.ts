@@ -130,7 +130,7 @@ const toTemplate = (t: TemplateRow) => ({
 /** A route used by a duty or template must belong to the same depot and not be archived. */
 export async function assertRouteAtDepot(db: Db, routeId: string, depotId: string) {
   const route = await db.route.findFirst({ where: { id: routeId, depotId, deletedAt: null } });
-  if (!route) throw Errors.validation([{ path: ['routeId'], message: 'Route not found at this depot' }]);
+  if (!route) throw Errors.validation([{ path: ['routeId'], message: 'Route not found at this division' }]);
   return route;
 }
 

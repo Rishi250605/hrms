@@ -18,6 +18,7 @@ Method | HTTP request | Description
 [**getEmployee**](EmployeesApi.md#getemployee) | **GET** /employees/{id} | Employee profile with job history and document compliance
 [**getEmployeeBankDetails**](EmployeesApi.md#getemployeebankdetails) | **GET** /employees/{id}/bank-details | Masked bank details (pay data, audited)
 [**getEmployeePhotoUrl**](EmployeesApi.md#getemployeephotourl) | **GET** /employees/{id}/photo-url | Short-lived signed URL of the photo
+[**getJoiningDateHistory**](EmployeesApi.md#getjoiningdatehistory) | **GET** /employees/{id}/joining-date-history | Changes of the joining date: previous, new, by whom and when
 [**listEmployeeDocuments**](EmployeesApi.md#listemployeedocuments) | **GET** /employees/{id}/documents | An employee&#39;s documents
 [**listEmployees**](EmployeesApi.md#listemployees) | **GET** /employees | Employees in my scope
 [**promoteEmployee**](EmployeesApi.md#promoteemployee) | **POST** /employees/{id}/promotion | Change the role of a login (promotion) with its new reporting line
@@ -409,6 +410,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**SignedUrlResponse**](SignedUrlResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getJoiningDateHistory**
+> JoiningDateHistory getJoiningDateHistory(id)
+
+Changes of the joining date: previous, new, by whom and when
+
+Roles: DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getEmployeesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.getJoiningDateHistory(id);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling EmployeesApi->getJoiningDateHistory: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+[**JoiningDateHistory**](JoiningDateHistory.md)
 
 ### Authorization
 

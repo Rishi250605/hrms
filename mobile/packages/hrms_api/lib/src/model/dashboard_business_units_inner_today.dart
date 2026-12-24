@@ -22,6 +22,8 @@ class DashboardBusinessUnitsInnerToday {
 
     required this.present,
 
+    required this.shifts,
+
     required this.absent,
 
     required this.halfDay,
@@ -42,8 +44,13 @@ class DashboardBusinessUnitsInnerToday {
   @JsonKey(name: r'headcount', required: true, includeIfNull: false)
   final int headcount;
 
+  /// People present (P, 1.5P or 2P)
   @JsonKey(name: r'present', required: true, includeIfNull: false)
   final int present;
+
+  /// Shifts worked today: P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1
+  @JsonKey(name: r'shifts', required: true, includeIfNull: false)
+  final num shifts;
 
   @JsonKey(name: r'absent', required: true, includeIfNull: false)
   final int absent;
@@ -66,7 +73,7 @@ class DashboardBusinessUnitsInnerToday {
   @JsonKey(name: r'pendingApproval', required: true, includeIfNull: false)
   final int pendingApproval;
 
-  /// (present + onDuty + ½ halfDay) / (headcount − leave − weekly off) × 100
+  /// People, not shifts: (present + onDuty + ½ halfDay) / (headcount − leave − weekly off) × 100
   @JsonKey(name: r'presentPct', required: true, includeIfNull: false)
   final num presentPct;
 
@@ -76,6 +83,7 @@ class DashboardBusinessUnitsInnerToday {
       other is DashboardBusinessUnitsInnerToday &&
           other.headcount == headcount &&
           other.present == present &&
+          other.shifts == shifts &&
           other.absent == absent &&
           other.halfDay == halfDay &&
           other.onLeave == onLeave &&
@@ -89,6 +97,7 @@ class DashboardBusinessUnitsInnerToday {
   int get hashCode =>
       headcount.hashCode +
       present.hashCode +
+      shifts.hashCode +
       absent.hashCode +
       halfDay.hashCode +
       onLeave.hashCode +

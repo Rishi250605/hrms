@@ -12,8 +12,8 @@ Method | HTTP request | Description
 [**assignToDuty**](RosterApi.md#assigntoduty) | **POST** /duties/{id}/assignments | Assign an employee to a duty
 [**copyRoster**](RosterApi.md#copyroster) | **POST** /roster/copy | Copy a day (or week) of duties and crew to later dates
 [**createDuty**](RosterApi.md#createduty) | **POST** /duties | Create a duty (from a template or explicit times)
-[**getRoster**](RosterApi.md#getroster) | **GET** /roster | Day view of a depot: duties with crew, vehicle and route
-[**getRosterSpares**](RosterApi.md#getrosterspares) | **GET** /roster/spares | Available spares from the depot pool (documents valid, not on leave, free)
+[**getRoster**](RosterApi.md#getroster) | **GET** /roster | Day view of a division: duties with crew, vehicle and route
+[**getRosterSpares**](RosterApi.md#getrosterspares) | **GET** /roster/spares | Available spares from the division pool (documents valid, not on leave, free)
 [**removeDutyAssignment**](RosterApi.md#removedutyassignment) | **DELETE** /duty-assignments/{id} | Remove an employee from a duty
 [**updateDuty**](RosterApi.md#updateduty) | **PATCH** /duties/{id} | Change times, vehicle, route, status or notes of a duty
 
@@ -152,7 +152,7 @@ Name | Type | Description  | Notes
 # **getRoster**
 > RosterDay getRoster(depotId, date)
 
-Day view of a depot: duties with crew, vehicle and route
+Day view of a division: duties with crew, vehicle and route
 
 Any authenticated manager.
 
@@ -197,7 +197,7 @@ Name | Type | Description  | Notes
 # **getRosterSpares**
 > SpareList getRosterSpares(depotId, date, role, dutyId)
 
-Available spares from the depot pool (documents valid, not on leave, free)
+Available spares from the division pool (documents valid, not on leave, free)
 
 Any authenticated manager.
 

@@ -49,14 +49,16 @@ import 'package:hrms_api/hrms_api.dart';
 
 
 final api = HrmsApi().getAllowancesApi();
-final String month = 2026-11; // String | 
+final String from = 2026-11-09; // String | Allowances whose from-date is in this period (inclusive)
+final String to = 2026-11-09; // String | Calendar date (IST business date)
 final String businessUnitId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String allowanceTypeId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 
 try {
-    final response = await api.allowanceMonthlySummary(month, businessUnitId);
+    final response = await api.allowanceBankReport(from, to, businessUnitId, allowanceTypeId);
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling AllowancesApi->allowanceMonthlySummary: $e\n");
+    print("Exception when calling AllowancesApi->allowanceBankReport: $e\n");
 }
 
 ```
@@ -67,11 +69,13 @@ All URIs are relative to */api/v1*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AllowancesApi*](doc/AllowancesApi.md) | [**allowanceBankReport**](doc/AllowancesApi.md#allowancebankreport) | **GET** /allowances/bank-report | Approved allowances split by bank (APW: IOB, APO: others), with warnings for incomplete bank details
 [*AllowancesApi*](doc/AllowancesApi.md) | [**allowanceMonthlySummary**](doc/AllowancesApi.md#allowancemonthlysummary) | **GET** /allowances/summary | Monthly totals per business unit
 [*AllowancesApi*](doc/AllowancesApi.md) | [**approveAllowance**](doc/AllowancesApi.md#approveallowance) | **POST** /allowances/{id}/approve | Approve (optionally a different amount, with a comment)
 [*AllowancesApi*](doc/AllowancesApi.md) | [**approveAllowanceBatch**](doc/AllowancesApi.md#approveallowancebatch) | **POST** /allowances/batch/{batchId}/approve | Approve a whole batch at the requested amounts
 [*AllowancesApi*](doc/AllowancesApi.md) | [**createAllowance**](doc/AllowancesApi.md#createallowance) | **POST** /allowances | Raise an allowance (RM: self or team, one request per beneficiary; OM: self)
 [*AllowancesApi*](doc/AllowancesApi.md) | [**createAllowanceType**](doc/AllowancesApi.md#createallowancetype) | **POST** /allowance-types | Add an allowance type
+[*AllowancesApi*](doc/AllowancesApi.md) | [**exportAllowanceBankReport**](doc/AllowancesApi.md#exportallowancebankreport) | **GET** /allowances/bank-report/export | Excel payment file in APW or APO format
 [*AllowancesApi*](doc/AllowancesApi.md) | [**getAllowanceFiles**](doc/AllowancesApi.md#getallowancefiles) | **GET** /allowances/{id}/files | Signed URLs of the voice note and receipt (≤ 10 min, audited)
 [*AllowancesApi*](doc/AllowancesApi.md) | [**listAllowanceTypes**](doc/AllowancesApi.md#listallowancetypes) | **GET** /allowance-types | Allowance types
 [*AllowancesApi*](doc/AllowancesApi.md) | [**listAllowances**](doc/AllowancesApi.md#listallowances) | **GET** /allowances | Allowance requests: mine, my team, waiting for me, or all (HR / director)
@@ -114,6 +118,7 @@ Class | Method | HTTP request | Description
 [*EmployeesApi*](doc/EmployeesApi.md) | [**getEmployee**](doc/EmployeesApi.md#getemployee) | **GET** /employees/{id} | Employee profile with job history and document compliance
 [*EmployeesApi*](doc/EmployeesApi.md) | [**getEmployeeBankDetails**](doc/EmployeesApi.md#getemployeebankdetails) | **GET** /employees/{id}/bank-details | Masked bank details (pay data, audited)
 [*EmployeesApi*](doc/EmployeesApi.md) | [**getEmployeePhotoUrl**](doc/EmployeesApi.md#getemployeephotourl) | **GET** /employees/{id}/photo-url | Short-lived signed URL of the photo
+[*EmployeesApi*](doc/EmployeesApi.md) | [**getJoiningDateHistory**](doc/EmployeesApi.md#getjoiningdatehistory) | **GET** /employees/{id}/joining-date-history | Changes of the joining date: previous, new, by whom and when
 [*EmployeesApi*](doc/EmployeesApi.md) | [**listEmployeeDocuments**](doc/EmployeesApi.md#listemployeedocuments) | **GET** /employees/{id}/documents | An employee&#39;s documents
 [*EmployeesApi*](doc/EmployeesApi.md) | [**listEmployees**](doc/EmployeesApi.md#listemployees) | **GET** /employees | Employees in my scope
 [*EmployeesApi*](doc/EmployeesApi.md) | [**promoteEmployee**](doc/EmployeesApi.md#promoteemployee) | **POST** /employees/{id}/promotion | Change the role of a login (promotion) with its new reporting line
@@ -131,7 +136,7 @@ Class | Method | HTTP request | Description
 [*FleetApi*](doc/FleetApi.md) | [**listVehicles**](doc/FleetApi.md#listvehicles) | **GET** /vehicles | Vehicles in my scope
 [*FleetApi*](doc/FleetApi.md) | [**updateDutyTemplate**](doc/FleetApi.md#updatedutytemplate) | **PATCH** /duty-templates/{id} | Update or archive a duty template
 [*FleetApi*](doc/FleetApi.md) | [**updateRoute**](doc/FleetApi.md#updateroute) | **PATCH** /routes/{id} | Update or archive a route
-[*FleetApi*](doc/FleetApi.md) | [**updateVehicle**](doc/FleetApi.md#updatevehicle) | **PATCH** /vehicles/{id} | Update a vehicle (status, depot, …)
+[*FleetApi*](doc/FleetApi.md) | [**updateVehicle**](doc/FleetApi.md#updatevehicle) | **PATCH** /vehicles/{id} | Update a vehicle (status, division, …)
 [*HealthApi*](doc/HealthApi.md) | [**getHealth**](doc/HealthApi.md#gethealth) | **GET** /health | Liveness probe
 [*HealthApi*](doc/HealthApi.md) | [**getReadiness**](doc/HealthApi.md#getreadiness) | **GET** /health/ready | Readiness probe (checks the database)
 [*LeaveApi*](doc/LeaveApi.md) | [**approveLeaveRequest**](doc/LeaveApi.md#approveleaverequest) | **POST** /leave-requests/{id}/approve | Approve (sets attendance and deducts the balance)
@@ -150,35 +155,36 @@ Class | Method | HTTP request | Description
 [*NotificationsApi*](doc/NotificationsApi.md) | [**listMyNotifications**](doc/NotificationsApi.md#listmynotifications) | **GET** /notifications | My notifications, newest first
 [*NotificationsApi*](doc/NotificationsApi.md) | [**markAllNotificationsRead**](doc/NotificationsApi.md#markallnotificationsread) | **POST** /notifications/read-all | Mark all my notifications read
 [*NotificationsApi*](doc/NotificationsApi.md) | [**markNotificationRead**](doc/NotificationsApi.md#marknotificationread) | **POST** /notifications/{id}/read | Mark one notification read
-[*OrgApi*](doc/OrgApi.md) | [**archiveDepot**](doc/OrgApi.md#archivedepot) | **DELETE** /depots/{id} | Archive (soft-delete) a depot
+[*OrgApi*](doc/OrgApi.md) | [**archiveDepot**](doc/OrgApi.md#archivedepot) | **DELETE** /depots/{id} | Archive (soft-delete) a division
 [*OrgApi*](doc/OrgApi.md) | [**createBusinessUnit**](doc/OrgApi.md#createbusinessunit) | **POST** /business-units | Create a business unit
-[*OrgApi*](doc/OrgApi.md) | [**createDepot**](doc/OrgApi.md#createdepot) | **POST** /depots | Create a depot (in one business unit)
+[*OrgApi*](doc/OrgApi.md) | [**createDepot**](doc/OrgApi.md#createdepot) | **POST** /depots | Create a division (in one business unit)
 [*OrgApi*](doc/OrgApi.md) | [**createRegion**](doc/OrgApi.md#createregion) | **POST** /regions | Create a region
 [*OrgApi*](doc/OrgApi.md) | [**listBusinessUnits**](doc/OrgApi.md#listbusinessunits) | **GET** /business-units | My business units (the director: all)
-[*OrgApi*](doc/OrgApi.md) | [**listDepots**](doc/OrgApi.md#listdepots) | **GET** /depots | Depots of my business units
-[*OrgApi*](doc/OrgApi.md) | [**listRegions**](doc/OrgApi.md#listregions) | **GET** /regions | Regions (geographic grouping of depots)
+[*OrgApi*](doc/OrgApi.md) | [**listDepots**](doc/OrgApi.md#listdepots) | **GET** /depots | Divisions of my business units
+[*OrgApi*](doc/OrgApi.md) | [**listRegions**](doc/OrgApi.md#listregions) | **GET** /regions | Regions (geographic grouping of divisions)
 [*OrgApi*](doc/OrgApi.md) | [**updateBusinessUnit**](doc/OrgApi.md#updatebusinessunit) | **PATCH** /business-units/{id} | Rename, recode or deactivate a business unit
-[*OrgApi*](doc/OrgApi.md) | [**updateDepot**](doc/OrgApi.md#updatedepot) | **PATCH** /depots/{id} | Update a depot
+[*OrgApi*](doc/OrgApi.md) | [**updateDepot**](doc/OrgApi.md#updatedepot) | **PATCH** /depots/{id} | Update a division
 [*OrgApi*](doc/OrgApi.md) | [**updateRegion**](doc/OrgApi.md#updateregion) | **PATCH** /regions/{id} | Rename a region
 [*PayslipsApi*](doc/PayslipsApi.md) | [**downloadPayslip**](doc/PayslipsApi.md#downloadpayslip) | **GET** /payslips/{id}/download | Signed download URL (≤ 10 min, audited)
 [*PayslipsApi*](doc/PayslipsApi.md) | [**listPayslipVersions**](doc/PayslipsApi.md#listpayslipversions) | **GET** /payslips/{id}/versions | Upload history of a payslip
 [*PayslipsApi*](doc/PayslipsApi.md) | [**listPayslips**](doc/PayslipsApi.md#listpayslips) | **GET** /payslips | Payslips: mine, my team (§7.2) or all in my business units (HR / director)
 [*PayslipsApi*](doc/PayslipsApi.md) | [**uploadPayslips**](doc/PayslipsApi.md#uploadpayslips) | **POST** /payslips/upload | Bulk upload payslip PDFs for a pay period (payslip-&lt;empCode&gt;.pdf)
 [*PerformanceApi*](doc/PerformanceApi.md) | [**createPerformanceMetric**](doc/PerformanceApi.md#createperformancemetric) | **POST** /performance-metrics | Add a weekly metric
+[*PerformanceApi*](doc/PerformanceApi.md) | [**deletePerformanceMetric**](doc/PerformanceApi.md#deleteperformancemetric) | **DELETE** /performance-metrics/{id} | Delete a weekly metric (past weekly values are kept and still shown)
 [*PerformanceApi*](doc/PerformanceApi.md) | [**getPerformance**](doc/PerformanceApi.md#getperformance) | **GET** /performance/employees/{employeeId} | A person&#39;s rating history and weekly values (self, HR in the BU, director)
 [*PerformanceApi*](doc/PerformanceApi.md) | [**listPerformanceMetrics**](doc/PerformanceApi.md#listperformancemetrics) | **GET** /performance-metrics | Weekly performance metrics (Mileage, Employee count, Maintenance, …)
 [*PerformanceApi*](doc/PerformanceApi.md) | [**listPerformancePeople**](doc/PerformanceApi.md#listperformancepeople) | **GET** /performance/people | RMs, OMs and HRs in my business units with their latest rating (HR / director)
 [*PerformanceApi*](doc/PerformanceApi.md) | [**putPerformanceWeek**](doc/PerformanceApi.md#putperformanceweek) | **PUT** /performance/employees/{employeeId}/weeks/{weekStart} | Enter or change a person&#39;s weekly metric values (director); null removes a value
 [*PerformanceApi*](doc/PerformanceApi.md) | [**ratePerformance**](doc/PerformanceApi.md#rateperformance) | **POST** /performance/employees/{employeeId}/ratings | Rate a person 1–5 (HR: RMs and OMs in their BUs; director: anyone rated)
 [*PerformanceApi*](doc/PerformanceApi.md) | [**updatePerformanceMetric**](doc/PerformanceApi.md#updateperformancemetric) | **PATCH** /performance-metrics/{id} | Rename, reorder or deactivate a weekly metric
-[*ReportsApi*](doc/ReportsApi.md) | [**attendanceReport**](doc/ReportsApi.md#attendancereport) | **GET** /reports/attendance | Attendance muster and per-employee summary (scoped by §11)
-[*ReportsApi*](doc/ReportsApi.md) | [**exportAttendanceReport**](doc/ReportsApi.md#exportattendancereport) | **GET** /reports/attendance/export | Excel (muster + summary sheets) or PDF (landscape muster) download
+[*ReportsApi*](doc/ReportsApi.md) | [**attendanceReport**](doc/ReportsApi.md#attendancereport) | **GET** /reports/attendance | Attendance master sheet and per-employee summary (scoped by §11)
+[*ReportsApi*](doc/ReportsApi.md) | [**exportAttendanceReport**](doc/ReportsApi.md#exportattendancereport) | **GET** /reports/attendance/export | Excel (master + summary sheets) or PDF (landscape master) download
 [*ReportsApi*](doc/ReportsApi.md) | [**getDashboard**](doc/ReportsApi.md#getdashboard) | **GET** /reports/dashboard | Home screen cards per business unit and my pending items
 [*RosterApi*](doc/RosterApi.md) | [**assignToDuty**](doc/RosterApi.md#assigntoduty) | **POST** /duties/{id}/assignments | Assign an employee to a duty
 [*RosterApi*](doc/RosterApi.md) | [**copyRoster**](doc/RosterApi.md#copyroster) | **POST** /roster/copy | Copy a day (or week) of duties and crew to later dates
 [*RosterApi*](doc/RosterApi.md) | [**createDuty**](doc/RosterApi.md#createduty) | **POST** /duties | Create a duty (from a template or explicit times)
-[*RosterApi*](doc/RosterApi.md) | [**getRoster**](doc/RosterApi.md#getroster) | **GET** /roster | Day view of a depot: duties with crew, vehicle and route
-[*RosterApi*](doc/RosterApi.md) | [**getRosterSpares**](doc/RosterApi.md#getrosterspares) | **GET** /roster/spares | Available spares from the depot pool (documents valid, not on leave, free)
+[*RosterApi*](doc/RosterApi.md) | [**getRoster**](doc/RosterApi.md#getroster) | **GET** /roster | Day view of a division: duties with crew, vehicle and route
+[*RosterApi*](doc/RosterApi.md) | [**getRosterSpares**](doc/RosterApi.md#getrosterspares) | **GET** /roster/spares | Available spares from the division pool (documents valid, not on leave, free)
 [*RosterApi*](doc/RosterApi.md) | [**removeDutyAssignment**](doc/RosterApi.md#removedutyassignment) | **DELETE** /duty-assignments/{id} | Remove an employee from a duty
 [*RosterApi*](doc/RosterApi.md) | [**updateDuty**](doc/RosterApi.md#updateduty) | **PATCH** /duties/{id} | Change times, vehicle, route, status or notes of a duty
 [*SettingsApi*](doc/SettingsApi.md) | [**listSettings**](doc/SettingsApi.md#listsettings) | **GET** /settings | Company settings with their current values and defaults
@@ -202,6 +208,9 @@ Class | Method | HTTP request | Description
 
  - [AccrualRule](doc/AccrualRule.md)
  - [AllowanceApproveBody](doc/AllowanceApproveBody.md)
+ - [AllowanceBankFile](doc/AllowanceBankFile.md)
+ - [AllowanceBankReport](doc/AllowanceBankReport.md)
+ - [AllowanceBankReportWarningsInner](doc/AllowanceBankReportWarningsInner.md)
  - [AllowanceCreateBody](doc/AllowanceCreateBody.md)
  - [AllowanceFiles](doc/AllowanceFiles.md)
  - [AllowanceItem](doc/AllowanceItem.md)
@@ -228,8 +237,10 @@ Class | Method | HTTP request | Description
  - [AttendanceReportSummary](doc/AttendanceReportSummary.md)
  - [AttendanceSource](doc/AttendanceSource.md)
  - [AttendanceStatus](doc/AttendanceStatus.md)
+ - [BankDetailIssue](doc/BankDetailIssue.md)
  - [BankDetails](doc/BankDetails.md)
  - [BankDetailsBody](doc/BankDetailsBody.md)
+ - [BankFileTotals](doc/BankFileTotals.md)
  - [BatchApproveResult](doc/BatchApproveResult.md)
  - [BulkApproveBody](doc/BulkApproveBody.md)
  - [BulkApproveResult](doc/BulkApproveResult.md)
@@ -315,6 +326,8 @@ Class | Method | HTTP request | Description
  - [HealthResponse](doc/HealthResponse.md)
  - [JobChangeBody](doc/JobChangeBody.md)
  - [JobInput](doc/JobInput.md)
+ - [JoiningDateHistory](doc/JoiningDateHistory.md)
+ - [JoiningDateHistoryItemsInner](doc/JoiningDateHistoryItemsInner.md)
  - [LeaveBalanceItem](doc/LeaveBalanceItem.md)
  - [LeaveBalanceList](doc/LeaveBalanceList.md)
  - [LeaveKind](doc/LeaveKind.md)

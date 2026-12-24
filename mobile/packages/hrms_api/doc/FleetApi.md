@@ -17,7 +17,7 @@ Method | HTTP request | Description
 [**listVehicles**](FleetApi.md#listvehicles) | **GET** /vehicles | Vehicles in my scope
 [**updateDutyTemplate**](FleetApi.md#updatedutytemplate) | **PATCH** /duty-templates/{id} | Update or archive a duty template
 [**updateRoute**](FleetApi.md#updateroute) | **PATCH** /routes/{id} | Update or archive a route
-[**updateVehicle**](FleetApi.md#updatevehicle) | **PATCH** /vehicles/{id} | Update a vehicle (status, depot, …)
+[**updateVehicle**](FleetApi.md#updatevehicle) | **PATCH** /vehicles/{id} | Update a vehicle (status, division, …)
 
 
 # **createDutyTemplate**
@@ -383,7 +383,7 @@ Name | Type | Description  | Notes
 # **updateVehicle**
 > VehicleItem updateVehicle(id, vehicleUpdateBody)
 
-Update a vehicle (status, depot, …)
+Update a vehicle (status, division, …)
 
 Any authenticated manager.
 

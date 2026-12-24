@@ -99,6 +99,8 @@ Map<String, dynamic> _$SelfMarkBodyToJson(SelfMarkBody instance) =>
 
 const _$SelfMarkBodyStatusEnumEnumMap = {
   SelfMarkBodyStatusEnum.PRESENT: 'PRESENT',
+  SelfMarkBodyStatusEnum.ONE_AND_HALF_SHIFT: 'ONE_AND_HALF_SHIFT',
+  SelfMarkBodyStatusEnum.DOUBLE_SHIFT: 'DOUBLE_SHIFT',
   SelfMarkBodyStatusEnum.ABSENT: 'ABSENT',
   SelfMarkBodyStatusEnum.HALF_DAY: 'HALF_DAY',
   SelfMarkBodyStatusEnum.ON_DUTY: 'ON_DUTY',

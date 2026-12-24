@@ -161,6 +161,21 @@ describe('director marks missed attendance for anyone, any past date', () => {
     expect(await prisma.auditLog.count({ where: { action: 'attendance.directorMark' } })).toBe(2);
   });
 
+  it('1.5P and 2P: RM, director and self marks; one record per day however often it is marked', async () => {
+    const bulk = (status: string) => request(app).post(`${api}/attendance/team/bulk`).set(h.rm.headers).send({ marks: [mark(h.d1.id, status)] });
+    expect((await bulk('ONE_AND_HALF_SHIFT')).body.applied).toBe(1);
+    expect((await bulk('DOUBLE_SHIFT')).body.applied).toBe(1);
+    const marks = await prisma.attendanceMark.findMany({ where: { employeeId: h.d1.id } });
+    expect(marks.map((m) => m.status)).toEqual(['DOUBLE_SHIFT']);
+    const same = mark(h.d2.id, 'DOUBLE_SHIFT');
+    const send = () => request(app).post(`${api}/attendance/director/bulk`).set(h.director.headers).send({ marks: [same] });
+    expect((await send()).body.applied).toBe(1);
+    expect((await send()).body.duplicates).toBe(1);
+    const self = await request(app).post(`${api}/attendance/self`).set(h.rm.headers).send({ date: today, status: 'ONE_AND_HALF_SHIFT' });
+    expect(self.body).toMatchObject({ status: 'ONE_AND_HALF_SHIFT', approvalState: 'PENDING_APPROVAL' });
+    expect((await prisma.notification.findFirstOrThrow({ where: { type: 'ATTENDANCE_SUBMITTED' } })).body).toContain('1.5 shifts (1.5P)');
+  });
+
   it('replaces a pending self-mark with a final one', async () => {
     const self = await request(app).post(`${api}/attendance/self`).set(h.rm.headers).send({ date: today, status: 'PRESENT' });
     expect(self.body.approvalState).toBe('PENDING_APPROVAL');

@@ -165,12 +165,12 @@ export async function createUser(body: z.infer<typeof UserCreateBody>, ctx: Requ
       }
     } else {
       if (!body.empCode || !body.fullName) throw Errors.validation([{ path: ['empCode'], message: 'Employee ID and full name are required for a new employee' }]);
-      if (!body.depotId) throw Errors.validation([{ path: ['depotId'], message: 'A base depot is required' }]);
+      if (!body.depotId) throw Errors.validation([{ path: ['depotId'], message: 'A base division is required' }]);
       await assertEmpCodeFormat(tx, body.empCode, primary);
       const depot = await tx.depot.findFirst({ where: { id: body.depotId, deletedAt: null } });
-      if (!depot) throw Errors.notFound('Depot');
+      if (!depot) throw Errors.notFound('Division');
       if (!isDirector && !buIds.includes(depot.businessUnitId)) {
-        throw Errors.validation([{ path: ['depotId'], message: "The depot must belong to one of the user's business units" }]);
+        throw Errors.validation([{ path: ['depotId'], message: "The division must belong to one of the user's business units" }]);
       }
       const joining = body.joiningDate ?? todayIst();
       const employee = await tx.employee.create({

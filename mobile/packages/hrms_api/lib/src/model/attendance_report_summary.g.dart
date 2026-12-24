@@ -9,6 +9,10 @@ part of 'attendance_report_summary.dart';
 abstract class _$AttendanceReportSummaryCWProxy {
   AttendanceReportSummary present(int present);
 
+  AttendanceReportSummary oneAndHalfShift(int oneAndHalfShift);
+
+  AttendanceReportSummary doubleShift(int doubleShift);
+
   AttendanceReportSummary absent(int absent);
 
   AttendanceReportSummary halfDay(int halfDay);
@@ -20,6 +24,8 @@ abstract class _$AttendanceReportSummaryCWProxy {
   AttendanceReportSummary weeklyOff(int weeklyOff);
 
   AttendanceReportSummary holiday(int holiday);
+
+  AttendanceReportSummary totalShifts(num totalShifts);
 
   AttendanceReportSummary pending(int pending);
 
@@ -35,12 +41,15 @@ abstract class _$AttendanceReportSummaryCWProxy {
   /// ````
   AttendanceReportSummary call({
     int present,
+    int oneAndHalfShift,
+    int doubleShift,
     int absent,
     int halfDay,
     int leave,
     int onDuty,
     int weeklyOff,
     int holiday,
+    num totalShifts,
     int pending,
     int rejected,
     int notMarked,
@@ -56,6 +65,14 @@ class _$AttendanceReportSummaryCWProxyImpl
 
   @override
   AttendanceReportSummary present(int present) => this(present: present);
+
+  @override
+  AttendanceReportSummary oneAndHalfShift(int oneAndHalfShift) =>
+      this(oneAndHalfShift: oneAndHalfShift);
+
+  @override
+  AttendanceReportSummary doubleShift(int doubleShift) =>
+      this(doubleShift: doubleShift);
 
   @override
   AttendanceReportSummary absent(int absent) => this(absent: absent);
@@ -77,6 +94,10 @@ class _$AttendanceReportSummaryCWProxyImpl
   AttendanceReportSummary holiday(int holiday) => this(holiday: holiday);
 
   @override
+  AttendanceReportSummary totalShifts(num totalShifts) =>
+      this(totalShifts: totalShifts);
+
+  @override
   AttendanceReportSummary pending(int pending) => this(pending: pending);
 
   @override
@@ -95,12 +116,15 @@ class _$AttendanceReportSummaryCWProxyImpl
   /// ````
   AttendanceReportSummary call({
     Object? present = const $CopyWithPlaceholder(),
+    Object? oneAndHalfShift = const $CopyWithPlaceholder(),
+    Object? doubleShift = const $CopyWithPlaceholder(),
     Object? absent = const $CopyWithPlaceholder(),
     Object? halfDay = const $CopyWithPlaceholder(),
     Object? leave = const $CopyWithPlaceholder(),
     Object? onDuty = const $CopyWithPlaceholder(),
     Object? weeklyOff = const $CopyWithPlaceholder(),
     Object? holiday = const $CopyWithPlaceholder(),
+    Object? totalShifts = const $CopyWithPlaceholder(),
     Object? pending = const $CopyWithPlaceholder(),
     Object? rejected = const $CopyWithPlaceholder(),
     Object? notMarked = const $CopyWithPlaceholder(),
@@ -110,6 +134,14 @@ class _$AttendanceReportSummaryCWProxyImpl
           ? _value.present
           // ignore: cast_nullable_to_non_nullable
           : present as int,
+      oneAndHalfShift: oneAndHalfShift == const $CopyWithPlaceholder()
+          ? _value.oneAndHalfShift
+          // ignore: cast_nullable_to_non_nullable
+          : oneAndHalfShift as int,
+      doubleShift: doubleShift == const $CopyWithPlaceholder()
+          ? _value.doubleShift
+          // ignore: cast_nullable_to_non_nullable
+          : doubleShift as int,
       absent: absent == const $CopyWithPlaceholder()
           ? _value.absent
           // ignore: cast_nullable_to_non_nullable
@@ -134,6 +166,10 @@ class _$AttendanceReportSummaryCWProxyImpl
           ? _value.holiday
           // ignore: cast_nullable_to_non_nullable
           : holiday as int,
+      totalShifts: totalShifts == const $CopyWithPlaceholder()
+          ? _value.totalShifts
+          // ignore: cast_nullable_to_non_nullable
+          : totalShifts as num,
       pending: pending == const $CopyWithPlaceholder()
           ? _value.pending
           // ignore: cast_nullable_to_non_nullable
@@ -168,12 +204,15 @@ AttendanceReportSummary _$AttendanceReportSummaryFromJson(
     json,
     requiredKeys: const [
       'present',
+      'oneAndHalfShift',
+      'doubleShift',
       'absent',
       'halfDay',
       'leave',
       'onDuty',
       'weeklyOff',
       'holiday',
+      'totalShifts',
       'pending',
       'rejected',
       'notMarked',
@@ -181,12 +220,18 @@ AttendanceReportSummary _$AttendanceReportSummaryFromJson(
   );
   final val = AttendanceReportSummary(
     present: $checkedConvert('present', (v) => (v as num).toInt()),
+    oneAndHalfShift: $checkedConvert(
+      'oneAndHalfShift',
+      (v) => (v as num).toInt(),
+    ),
+    doubleShift: $checkedConvert('doubleShift', (v) => (v as num).toInt()),
     absent: $checkedConvert('absent', (v) => (v as num).toInt()),
     halfDay: $checkedConvert('halfDay', (v) => (v as num).toInt()),
     leave: $checkedConvert('leave', (v) => (v as num).toInt()),
     onDuty: $checkedConvert('onDuty', (v) => (v as num).toInt()),
     weeklyOff: $checkedConvert('weeklyOff', (v) => (v as num).toInt()),
     holiday: $checkedConvert('holiday', (v) => (v as num).toInt()),
+    totalShifts: $checkedConvert('totalShifts', (v) => v as num),
     pending: $checkedConvert('pending', (v) => (v as num).toInt()),
     rejected: $checkedConvert('rejected', (v) => (v as num).toInt()),
     notMarked: $checkedConvert('notMarked', (v) => (v as num).toInt()),
@@ -198,12 +243,15 @@ Map<String, dynamic> _$AttendanceReportSummaryToJson(
   AttendanceReportSummary instance,
 ) => <String, dynamic>{
   'present': instance.present,
+  'oneAndHalfShift': instance.oneAndHalfShift,
+  'doubleShift': instance.doubleShift,
   'absent': instance.absent,
   'halfDay': instance.halfDay,
   'leave': instance.leave,
   'onDuty': instance.onDuty,
   'weeklyOff': instance.weeklyOff,
   'holiday': instance.holiday,
+  'totalShifts': instance.totalShifts,
   'pending': instance.pending,
   'rejected': instance.rejected,
   'notMarked': instance.notMarked,

@@ -20,6 +20,8 @@ import 'widgets/sync_banner.dart';
 /// Statuses an RM can set for a driver / loadman, in display order.
 const kMarkable = [
   AttendanceStatus.PRESENT,
+  AttendanceStatus.ONE_AND_HALF_SHIFT,
+  AttendanceStatus.DOUBLE_SHIFT,
   AttendanceStatus.ABSENT,
   AttendanceStatus.HALF_DAY,
   AttendanceStatus.ON_LEAVE,

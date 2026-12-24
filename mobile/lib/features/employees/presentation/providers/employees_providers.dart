@@ -54,6 +54,9 @@ class EmployeeList extends _$EmployeeList {
 Future<EmployeeDetail> employeeDetail(Ref ref, String id) => ref.watch(employeesRepositoryProvider).get(id);
 
 @riverpod
+Future<List<JoiningDateHistoryItemsInner>> joiningDateHistory(Ref ref, String id) => ref.watch(employeesRepositoryProvider).joiningDateHistory(id);
+
+@riverpod
 Future<List<DocumentItem>> employeeDocuments(Ref ref, String id) => ref.watch(employeesRepositoryProvider).documents(id);
 
 @riverpod

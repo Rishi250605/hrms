@@ -10,6 +10,8 @@ import 'package:hrms_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:hrms_api/src/model/allowance_approve_body.dart';
+import 'package:hrms_api/src/model/allowance_bank_file.dart';
+import 'package:hrms_api/src/model/allowance_bank_report.dart';
 import 'package:hrms_api/src/model/allowance_create_body.dart';
 import 'package:hrms_api/src/model/allowance_files.dart';
 import 'package:hrms_api/src/model/allowance_item.dart';
@@ -29,6 +31,97 @@ class AllowancesApi {
   final Dio _dio;
 
   const AllowancesApi(this._dio);
+
+  /// Approved allowances split by bank (APW: IOB, APO: others), with warnings for incomplete bank details
+  /// Roles: HR, DIRECTOR.
+  ///
+  /// Parameters:
+  /// * [from] - Allowances whose from-date is in this period (inclusive)
+  /// * [to] - Calendar date (IST business date)
+  /// * [businessUnitId]
+  /// * [allowanceTypeId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AllowanceBankReport] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AllowanceBankReport>> allowanceBankReport({
+    required String from,
+    required String to,
+    String? businessUnitId,
+    String? allowanceTypeId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/allowances/bank-report';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'from': from,
+      r'to': to,
+      if (businessUnitId != null) r'businessUnitId': businessUnitId,
+      if (allowanceTypeId != null) r'allowanceTypeId': allowanceTypeId,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AllowanceBankReport? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<AllowanceBankReport, AllowanceBankReport>(
+              rawData,
+              'AllowanceBankReport',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AllowanceBankReport>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// Monthly totals per business unit
   /// Roles: HR, DIRECTOR.
@@ -480,6 +573,100 @@ class AllowancesApi {
     );
   }
 
+  /// Excel payment file in APW or APO format
+  /// Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.  Roles: HR, DIRECTOR.
+  ///
+  /// Parameters:
+  /// * [from] - Allowances whose from-date is in this period (inclusive)
+  /// * [to] - Calendar date (IST business date)
+  /// * [format] - APW: IOB accounts (IFSC starts with IOB); APO: other banks
+  /// * [businessUnitId]
+  /// * [allowanceTypeId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AllowanceBankFile] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AllowanceBankFile>> exportAllowanceBankReport({
+    required String from,
+    required String to,
+    required String format,
+    String? businessUnitId,
+    String? allowanceTypeId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/allowances/bank-report/export';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'from': from,
+      r'to': to,
+      if (businessUnitId != null) r'businessUnitId': businessUnitId,
+      if (allowanceTypeId != null) r'allowanceTypeId': allowanceTypeId,
+      r'format': format,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AllowanceBankFile? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<AllowanceBankFile, AllowanceBankFile>(
+              rawData,
+              'AllowanceBankFile',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AllowanceBankFile>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Signed URLs of the voice note and receipt (≤ 10 min, audited)
   /// Any authenticated manager.
   ///
@@ -647,6 +834,7 @@ class AllowancesApi {
   /// * [status]
   /// * [businessUnitId]
   /// * [batchId]
+  /// * [allowanceTypeId]
   /// * [from] - Calendar date (IST business date)
   /// * [to] - Calendar date (IST business date)
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -665,6 +853,7 @@ class AllowancesApi {
     RequestStatus? status,
     String? businessUnitId,
     String? batchId,
+    String? allowanceTypeId,
     String? from,
     String? to,
     CancelToken? cancelToken,
@@ -694,6 +883,7 @@ class AllowancesApi {
       if (status != null) r'status': status,
       if (businessUnitId != null) r'businessUnitId': businessUnitId,
       if (batchId != null) r'batchId': batchId,
+      if (allowanceTypeId != null) r'allowanceTypeId': allowanceTypeId,
       if (from != null) r'from': from,
       if (to != null) r'to': to,
     };

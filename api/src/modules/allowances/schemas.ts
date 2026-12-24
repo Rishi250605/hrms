@@ -61,6 +61,7 @@ export const AllowanceQuery = PageQuery.extend({
   status: RequestStatusSchema.optional(),
   businessUnitId: z.uuid().optional(),
   batchId: z.uuid().optional(),
+  allowanceTypeId: z.uuid().optional(),
   from: IsoDate.optional(),
   to: IsoDate.optional(),
 });
@@ -118,3 +119,37 @@ export const AllowanceSummary = registry.register(
     ),
   }),
 );
+
+export const AllowanceBankReportQuery = z.object({
+  from: IsoDate.openapi({ description: 'Allowances whose from-date is in this period (inclusive)' }),
+  to: IsoDate,
+  businessUnitId: z.uuid().optional(),
+  allowanceTypeId: z.uuid().optional(),
+});
+export const AllowanceBankExportQuery = AllowanceBankReportQuery.extend({
+  format: z.enum(['APW', 'APO']).openapi({ description: 'APW: IOB accounts (IFSC starts with IOB); APO: other banks' }),
+});
+export const BankDetailIssue = registry.register('BankDetailIssue', z.enum(['MISSING_ACCOUNT', 'INVALID_ACCOUNT', 'MISSING_IFSC', 'INVALID_IFSC']));
+const BankFileTotals = registry.register('BankFileTotals', z.object({ requests: z.number().int(), totalPaise: z.number().int() }));
+export const AllowanceBankReport = registry.register(
+  'AllowanceBankReport',
+  z.object({
+    from: IsoDate,
+    to: IsoDate,
+    apw: BankFileTotals,
+    apo: BankFileTotals,
+    warnings: z
+      .array(
+        z.object({
+          employeeId: z.uuid(),
+          empCode: z.string(),
+          name: z.string(),
+          issues: z.array(BankDetailIssue),
+          requests: z.number().int(),
+          totalPaise: z.number().int(),
+        }),
+      )
+      .openapi({ description: 'People with approved allowances who are left out of both files because their bank details are incomplete' }),
+  }),
+);
+export const AllowanceBankFile = registry.register('AllowanceBankFile', SignedUrlResponse.extend({ fileName: z.string(), contentType: z.string() }));

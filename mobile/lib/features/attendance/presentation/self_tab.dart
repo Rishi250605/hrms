@@ -16,6 +16,8 @@ import 'attendance_screen.dart';
 
 const kSelfStatuses = [
   SelfMarkBodyStatusEnum.PRESENT,
+  SelfMarkBodyStatusEnum.ONE_AND_HALF_SHIFT,
+  SelfMarkBodyStatusEnum.DOUBLE_SHIFT,
   SelfMarkBodyStatusEnum.HALF_DAY,
   SelfMarkBodyStatusEnum.ON_DUTY,
   SelfMarkBodyStatusEnum.WEEKLY_OFF,

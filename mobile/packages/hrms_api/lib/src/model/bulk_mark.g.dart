@@ -147,6 +147,8 @@ Map<String, dynamic> _$BulkMarkToJson(BulkMark instance) => <String, dynamic>{
 
 const _$AttendanceStatusEnumMap = {
   AttendanceStatus.PRESENT: 'PRESENT',
+  AttendanceStatus.ONE_AND_HALF_SHIFT: 'ONE_AND_HALF_SHIFT',
+  AttendanceStatus.DOUBLE_SHIFT: 'DOUBLE_SHIFT',
   AttendanceStatus.ABSENT: 'ABSENT',
   AttendanceStatus.HALF_DAY: 'HALF_DAY',
   AttendanceStatus.ON_LEAVE: 'ON_LEAVE',

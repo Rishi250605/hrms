@@ -5,6 +5,7 @@ import type { AuthUser } from '../../lib/context.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { businessUnitsFor, visibleEmployeeIds } from '../access/scope.js';
 import { routedTo } from '../attendance/service.js';
+import { SHIFT_VALUE } from '../attendance/shifts.js';
 import { completionByOm } from '../tasks/service.js';
 import type { Dashboard } from './schemas.js';
 
@@ -53,7 +54,8 @@ export async function dashboard(user: AuthUser, businessUnitId?: string): Promis
     const marked = marks.filter((m) => m.approvalState !== 'REJECTED').reduce((s, m) => s + m._count._all, 0);
     const t = {
       headcount: ids.length,
-      present: count('PRESENT'),
+      present: count('PRESENT') + count('ONE_AND_HALF_SHIFT') + count('DOUBLE_SHIFT'),
+      shifts: marks.filter((m) => m.approvalState === 'APPROVED').reduce((s, m) => s + m._count._all * SHIFT_VALUE[m.status], 0),
       absent: count('ABSENT'),
       halfDay: count('HALF_DAY'),
       onLeave: count('ON_LEAVE'),
@@ -63,7 +65,7 @@ export async function dashboard(user: AuthUser, businessUnitId?: string): Promis
       pendingApproval,
       presentPct: 0,
     };
-    // TODO(business): confirm the present-% formula.
+    // TODO(business): confirm the present-% formula (people, so a 2P day still counts one person).
     t.presentPct = pct(t.present + t.onDuty + t.halfDay / 2, t.headcount - t.onLeave - t.weeklyOff);
 
     const inBu = { businessUnitId: bu.id };

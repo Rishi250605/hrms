@@ -9,6 +9,8 @@ part of 'employee_update_body.dart';
 abstract class _$EmployeeUpdateBodyCWProxy {
   EmployeeUpdateBody empCode(String? empCode);
 
+  EmployeeUpdateBody joiningDate(String? joiningDate);
+
   EmployeeUpdateBody fullName(String? fullName);
 
   EmployeeUpdateBody phone(String? phone);
@@ -45,6 +47,7 @@ abstract class _$EmployeeUpdateBodyCWProxy {
   /// ````
   EmployeeUpdateBody call({
     String? empCode,
+    String? joiningDate,
     String? fullName,
     String? phone,
     String? altPhone,
@@ -70,6 +73,10 @@ class _$EmployeeUpdateBodyCWProxyImpl implements _$EmployeeUpdateBodyCWProxy {
 
   @override
   EmployeeUpdateBody empCode(String? empCode) => this(empCode: empCode);
+
+  @override
+  EmployeeUpdateBody joiningDate(String? joiningDate) =>
+      this(joiningDate: joiningDate);
 
   @override
   EmployeeUpdateBody fullName(String? fullName) => this(fullName: fullName);
@@ -128,6 +135,7 @@ class _$EmployeeUpdateBodyCWProxyImpl implements _$EmployeeUpdateBodyCWProxy {
   /// ````
   EmployeeUpdateBody call({
     Object? empCode = const $CopyWithPlaceholder(),
+    Object? joiningDate = const $CopyWithPlaceholder(),
     Object? fullName = const $CopyWithPlaceholder(),
     Object? phone = const $CopyWithPlaceholder(),
     Object? altPhone = const $CopyWithPlaceholder(),
@@ -148,6 +156,10 @@ class _$EmployeeUpdateBodyCWProxyImpl implements _$EmployeeUpdateBodyCWProxy {
           ? _value.empCode
           // ignore: cast_nullable_to_non_nullable
           : empCode as String?,
+      joiningDate: joiningDate == const $CopyWithPlaceholder()
+          ? _value.joiningDate
+          // ignore: cast_nullable_to_non_nullable
+          : joiningDate as String?,
       fullName: fullName == const $CopyWithPlaceholder()
           ? _value.fullName
           // ignore: cast_nullable_to_non_nullable
@@ -223,6 +235,7 @@ EmployeeUpdateBody _$EmployeeUpdateBodyFromJson(Map<String, dynamic> json) =>
     $checkedCreate('EmployeeUpdateBody', json, ($checkedConvert) {
       final val = EmployeeUpdateBody(
         empCode: $checkedConvert('empCode', (v) => v as String?),
+        joiningDate: $checkedConvert('joiningDate', (v) => v as String?),
         fullName: $checkedConvert('fullName', (v) => v as String?),
         phone: $checkedConvert('phone', (v) => v as String?),
         altPhone: $checkedConvert('altPhone', (v) => v as String?),
@@ -259,6 +272,7 @@ EmployeeUpdateBody _$EmployeeUpdateBodyFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$EmployeeUpdateBodyToJson(EmployeeUpdateBody instance) =>
     <String, dynamic>{
       'empCode': ?instance.empCode,
+      'joiningDate': ?instance.joiningDate,
       'fullName': ?instance.fullName,
       'phone': ?instance.phone,
       'altPhone': ?instance.altPhone,

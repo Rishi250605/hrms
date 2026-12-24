@@ -1,5 +1,8 @@
 import 'package:hrms_api/src/model/accrual_rule.dart';
 import 'package:hrms_api/src/model/allowance_approve_body.dart';
+import 'package:hrms_api/src/model/allowance_bank_file.dart';
+import 'package:hrms_api/src/model/allowance_bank_report.dart';
+import 'package:hrms_api/src/model/allowance_bank_report_warnings_inner.dart';
 import 'package:hrms_api/src/model/allowance_create_body.dart';
 import 'package:hrms_api/src/model/allowance_files.dart';
 import 'package:hrms_api/src/model/allowance_item.dart';
@@ -24,6 +27,7 @@ import 'package:hrms_api/src/model/attendance_report_rows_inner.dart';
 import 'package:hrms_api/src/model/attendance_report_summary.dart';
 import 'package:hrms_api/src/model/bank_details.dart';
 import 'package:hrms_api/src/model/bank_details_body.dart';
+import 'package:hrms_api/src/model/bank_file_totals.dart';
 import 'package:hrms_api/src/model/batch_approve_result.dart';
 import 'package:hrms_api/src/model/bulk_approve_body.dart';
 import 'package:hrms_api/src/model/bulk_approve_result.dart';
@@ -99,6 +103,8 @@ import 'package:hrms_api/src/model/expiring_document_list.dart';
 import 'package:hrms_api/src/model/health_response.dart';
 import 'package:hrms_api/src/model/job_change_body.dart';
 import 'package:hrms_api/src/model/job_input.dart';
+import 'package:hrms_api/src/model/joining_date_history.dart';
+import 'package:hrms_api/src/model/joining_date_history_items_inner.dart';
 import 'package:hrms_api/src/model/leave_balance_item.dart';
 import 'package:hrms_api/src/model/leave_balance_list.dart';
 import 'package:hrms_api/src/model/leave_policy_body.dart';
@@ -220,6 +226,17 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'AllowanceApproveBody':
       return AllowanceApproveBody.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'AllowanceBankFile':
+      return AllowanceBankFile.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AllowanceBankReport':
+      return AllowanceBankReport.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AllowanceBankReportWarningsInner':
+      return AllowanceBankReportWarningsInner.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AllowanceCreateBody':
       return AllowanceCreateBody.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -290,10 +307,14 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'AttendanceSource':
     case 'AttendanceStatus':
+    case 'BankDetailIssue':
     case 'BankDetails':
       return BankDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'BankDetailsBody':
       return BankDetailsBody.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BankFileTotals':
+      return BankFileTotals.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'BatchApproveResult':
       return BatchApproveResult.fromJson(value as Map<String, dynamic>)
@@ -528,6 +549,14 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'JobInput':
       return JobInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'JoiningDateHistory':
+      return JoiningDateHistory.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'JoiningDateHistoryItemsInner':
+      return JoiningDateHistoryItemsInner.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'LeaveBalanceItem':
       return LeaveBalanceItem.fromJson(value as Map<String, dynamic>)
           as ReturnType;

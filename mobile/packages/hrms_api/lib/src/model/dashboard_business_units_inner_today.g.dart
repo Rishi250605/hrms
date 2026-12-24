@@ -11,6 +11,8 @@ abstract class _$DashboardBusinessUnitsInnerTodayCWProxy {
 
   DashboardBusinessUnitsInnerToday present(int present);
 
+  DashboardBusinessUnitsInnerToday shifts(num shifts);
+
   DashboardBusinessUnitsInnerToday absent(int absent);
 
   DashboardBusinessUnitsInnerToday halfDay(int halfDay);
@@ -36,6 +38,7 @@ abstract class _$DashboardBusinessUnitsInnerTodayCWProxy {
   DashboardBusinessUnitsInnerToday call({
     int headcount,
     int present,
+    num shifts,
     int absent,
     int halfDay,
     int onLeave,
@@ -61,6 +64,9 @@ class _$DashboardBusinessUnitsInnerTodayCWProxyImpl
   @override
   DashboardBusinessUnitsInnerToday present(int present) =>
       this(present: present);
+
+  @override
+  DashboardBusinessUnitsInnerToday shifts(num shifts) => this(shifts: shifts);
 
   @override
   DashboardBusinessUnitsInnerToday absent(int absent) => this(absent: absent);
@@ -102,6 +108,7 @@ class _$DashboardBusinessUnitsInnerTodayCWProxyImpl
   DashboardBusinessUnitsInnerToday call({
     Object? headcount = const $CopyWithPlaceholder(),
     Object? present = const $CopyWithPlaceholder(),
+    Object? shifts = const $CopyWithPlaceholder(),
     Object? absent = const $CopyWithPlaceholder(),
     Object? halfDay = const $CopyWithPlaceholder(),
     Object? onLeave = const $CopyWithPlaceholder(),
@@ -120,6 +127,10 @@ class _$DashboardBusinessUnitsInnerTodayCWProxyImpl
           ? _value.present
           // ignore: cast_nullable_to_non_nullable
           : present as int,
+      shifts: shifts == const $CopyWithPlaceholder()
+          ? _value.shifts
+          // ignore: cast_nullable_to_non_nullable
+          : shifts as num,
       absent: absent == const $CopyWithPlaceholder()
           ? _value.absent
           // ignore: cast_nullable_to_non_nullable
@@ -177,6 +188,7 @@ DashboardBusinessUnitsInnerToday _$DashboardBusinessUnitsInnerTodayFromJson(
         requiredKeys: const [
           'headcount',
           'present',
+          'shifts',
           'absent',
           'halfDay',
           'onLeave',
@@ -190,6 +202,7 @@ DashboardBusinessUnitsInnerToday _$DashboardBusinessUnitsInnerTodayFromJson(
       final val = DashboardBusinessUnitsInnerToday(
         headcount: $checkedConvert('headcount', (v) => (v as num).toInt()),
         present: $checkedConvert('present', (v) => (v as num).toInt()),
+        shifts: $checkedConvert('shifts', (v) => v as num),
         absent: $checkedConvert('absent', (v) => (v as num).toInt()),
         halfDay: $checkedConvert('halfDay', (v) => (v as num).toInt()),
         onLeave: $checkedConvert('onLeave', (v) => (v as num).toInt()),
@@ -210,6 +223,7 @@ Map<String, dynamic> _$DashboardBusinessUnitsInnerTodayToJson(
 ) => <String, dynamic>{
   'headcount': instance.headcount,
   'present': instance.present,
+  'shifts': instance.shifts,
   'absent': instance.absent,
   'halfDay': instance.halfDay,
   'onLeave': instance.onLeave,

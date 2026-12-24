@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../features/allowances/presentation/allowance_bank_report_screen.dart';
 import '../features/allowances/presentation/allowance_form_screen.dart';
 import '../features/allowances/presentation/allowances_screen.dart';
 import '../features/attendance/presentation/attendance_screen.dart';
@@ -46,6 +47,7 @@ abstract final class Routes {
   static const newLeave = '/requests/new';
   static const newCorrection = '/attendance/correction';
   static const newAllowance = '/allowances/new';
+  static const allowanceBankReport = '/allowances/bank-report';
   static const uploadPayslips = '/payslips/upload';
   static const newTask = '/tasks/new';
   static const newUser = '/users/new';
@@ -119,7 +121,10 @@ GoRouter router(Ref ref) {
           GoRoute(
             path: AppDestination.allowances.path,
             pageBuilder: (_, _) => _page(const AllowancesScreen()),
-            routes: [GoRoute(path: 'new', builder: (_, _) => const AllowanceFormScreen())],
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const AllowanceFormScreen()),
+              GoRoute(path: 'bank-report', builder: (_, _) => const AllowanceBankReportScreen()),
+            ],
           ),
           GoRoute(
             path: AppDestination.payslips.path,

@@ -24,13 +24,16 @@ export const AttendanceExportQuery = AttendanceReportQuery.extend({ format: z.en
 export const ReportSummary = registry.register(
   'AttendanceReportSummary',
   z.object({
-    present: z.number().int(),
+    present: z.number().int().openapi({ description: 'Days with one full shift (P)' }),
+    oneAndHalfShift: z.number().int().openapi({ description: 'Days marked 1.5P' }),
+    doubleShift: z.number().int().openapi({ description: 'Days marked 2P' }),
     absent: z.number().int(),
     halfDay: z.number().int(),
     leave: z.number().int(),
     onDuty: z.number().int(),
     weeklyOff: z.number().int(),
     holiday: z.number().int(),
+    totalShifts: z.number().openapi({ description: 'P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1 (approved days)' }),
     pending: z.number().int().openapi({ description: 'Self-marks waiting for approval' }),
     rejected: z.number().int(),
     notMarked: z.number().int().openapi({ description: 'Past days (from joining) with no mark' }),
@@ -49,7 +52,7 @@ export const AttendanceReport = registry.register(
       z.object({
         employee: PersonRef.extend({ category: z.string() }),
         businessUnitCode: z.string().nullable(),
-        codes: z.array(z.string()).openapi({ description: 'One per day: P, A, HD, L, OD, WO, H; suffix * = pending approval, ! = rejected; empty = no mark' }),
+        codes: z.array(z.string()).openapi({ description: 'One per day: P, 1.5P, 2P, A, HD, L, OD, WO, H; suffix * = pending approval, ! = rejected; empty = no mark' }),
         summary: ReportSummary,
       }),
     ),
@@ -63,7 +66,8 @@ export const DashboardQuery = z.object({ businessUnitId: z.uuid().optional() });
 
 const TodayCard = z.object({
   headcount: z.number().int(),
-  present: z.number().int(),
+  present: z.number().int().openapi({ description: 'People present (P, 1.5P or 2P)' }),
+  shifts: z.number().openapi({ description: 'Shifts worked today: P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1' }),
   absent: z.number().int(),
   halfDay: z.number().int(),
   onLeave: z.number().int(),
@@ -71,7 +75,7 @@ const TodayCard = z.object({
   weeklyOff: z.number().int(),
   notMarked: z.number().int(),
   pendingApproval: z.number().int(),
-  presentPct: z.number().openapi({ description: '(present + onDuty + ½ halfDay) / (headcount − leave − weekly off) × 100' }),
+  presentPct: z.number().openapi({ description: 'People, not shifts: (present + onDuty + ½ halfDay) / (headcount − leave − weekly off) × 100' }),
 });
 const Pending = z.object({ attendance: z.number().int(), corrections: z.number().int(), leave: z.number().int(), allowances: z.number().int() });
 

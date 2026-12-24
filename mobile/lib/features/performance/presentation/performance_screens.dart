@@ -522,7 +522,7 @@ class PerformancePeopleScreen extends ConsumerWidget {
   }
 }
 
-/// Director: add, rename and deactivate weekly metrics.
+/// Director: add, edit, deactivate and delete weekly metrics.
 class PerformanceMetricsScreen extends ConsumerWidget {
   const PerformanceMetricsScreen({super.key});
 
@@ -550,7 +550,23 @@ class PerformanceMetricsScreen extends ConsumerWidget {
                 title: Text(m.name),
                 subtitle: Text([m.code, if (m.unit != null) m.unit!].join(' · ')),
                 value: m.isActive,
-                secondary: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, ref, m)),
+                secondary: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: Key('metric.edit.${m.code}'),
+                      tooltip: l10n.editDetails,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _edit(context, ref, m),
+                    ),
+                    IconButton(
+                      key: Key('metric.delete.${m.code}'),
+                      tooltip: l10n.deleteMetric,
+                      icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+                      onPressed: () => _delete(context, ref, m),
+                    ),
+                  ],
+                ),
                 onChanged: (v) async {
                   try {
                     await ref.read(performanceRepositoryProvider).updateMetric(m.id, isActive: v);
@@ -564,6 +580,35 @@ class PerformanceMetricsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, PerformanceMetricItem m) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteMetric),
+        content: Text(l10n.deleteMetricConfirm(m.name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            key: const Key('metric.deleteConfirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(performanceRepositoryProvider).deleteMetric(m.id);
+      ref.invalidate(performanceMetricsProvider);
+      ref.invalidate(performanceSummaryProvider);
+      if (context.mounted) showMessage(context, l10n.metricDeleted);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, PerformanceMetricItem? m) async {

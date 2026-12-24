@@ -22,7 +22,7 @@ class ReportsApi {
 
   const ReportsApi(this._dio);
 
-  /// Attendance muster and per-employee summary (scoped by §11)
+  /// Attendance master sheet and per-employee summary (scoped by §11)
   /// Any authenticated manager.
   ///
   /// Parameters:
@@ -122,7 +122,7 @@ class ReportsApi {
     );
   }
 
-  /// Excel (muster + summary sheets) or PDF (landscape muster) download
+  /// Excel (master + summary sheets) or PDF (landscape master) download
   /// Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.  Any authenticated manager.
   ///
   /// Parameters:

@@ -8,13 +8,16 @@ import 'package:hrms_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**present** | **int** |  | 
+**present** | **int** | Days with one full shift (P) | 
+**oneAndHalfShift** | **int** | Days marked 1.5P | 
+**doubleShift** | **int** | Days marked 2P | 
 **absent** | **int** |  | 
 **halfDay** | **int** |  | 
 **leave** | **int** |  | 
 **onDuty** | **int** |  | 
 **weeklyOff** | **int** |  | 
 **holiday** | **int** |  | 
+**totalShifts** | **num** | P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1 (approved days) | 
 **pending** | **int** | Self-marks waiting for approval | 
 **rejected** | **int** |  | 
 **notMarked** | **int** | Past days (from joining) with no mark | 

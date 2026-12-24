@@ -222,9 +222,9 @@ const encrypt = (value: string) => encryptField(value, env.DATA_ENCRYPTION_KEY);
 /** The depot must exist and belong to one of `businessUnitIds`. */
 async function assertDepotInBusinessUnits(db: Db, depotId: string, businessUnitIds: string[]) {
   const depot = await db.depot.findFirst({ where: { id: depotId, deletedAt: null } });
-  if (!depot) throw Errors.notFound('Depot');
+  if (!depot) throw Errors.notFound('Division');
   if (!businessUnitIds.includes(depot.businessUnitId)) {
-    throw Errors.validation([{ path: ['depotId'], message: "The depot belongs to another business unit" }]);
+    throw Errors.validation([{ path: ['depotId'], message: "The division belongs to another business unit" }]);
   }
   return depot;
 }
@@ -299,7 +299,7 @@ async function notifyHrOfSubmission(user: AuthUser, id: string, businessUnitId: 
   await notify(await hrOf(prisma, businessUnitId), {
     type: 'EMPLOYEE_SUBMITTED',
     title: 'New employee to approve',
-    body: `${user.name} ${verb} ${e.fullName} (${e.empCode}, ${e.category.toLowerCase().replace('_', ' ')})`,
+    body: `${user.name} ${verb} ${e.fullName} (${e.empCode}, ${e.category.toLowerCase().replace('_', ' ').replace('depot', 'division')})`,
     entityType: 'EMPLOYEE',
     entityId: id,
     businessUnitId,
@@ -322,7 +322,9 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
   const byRm = user.role === 'REGIONAL_MANAGER';
   if (byRm && (body.status !== undefined || body.pan !== undefined)) throw Errors.forbidden('Only HR can change status or PAN');
   if (body.empCode !== undefined && user.role !== 'DIRECTOR') throw Errors.forbidden('Only the director can change an Employee ID');
+  if (body.joiningDate !== undefined && user.role !== 'DIRECTOR') throw Errors.forbidden('Only the director can change a joining date');
   const resubmitted = await prisma.$transaction(async (tx) => {
+    await lockEmployee(tx, id);
     const before = await tx.employee.findUniqueOrThrow({ where: { id } });
     if (byRm && before.status === 'EXITED') throw Errors.conflict('EMPLOYEE_EXITED', 'The employee has exited');
     if (body.status && (before.status === 'EXITED' || before.status === 'ON_NOTICE')) {
@@ -333,7 +335,7 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
       const primary = await tx.employeeBusinessUnit.findFirst({ where: { employeeId: id, isPrimary: true }, select: { businessUnitId: true } });
       await assertEmpCodeFormat(tx, body.empCode, primary?.businessUnitId ?? null, id);
     }
-    const { pan, dob, ...rest } = body;
+    const { pan, dob, joiningDate, ...rest } = body;
     const data: Prisma.EmployeeUpdateInput = { ...rest };
     // An RM fixing a rejected record sends it back to HR.
     const resubmit = byRm && before.status === 'REJECTED';
@@ -345,6 +347,10 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
     if (pan !== undefined) {
       data.panEncrypted = pan ? encrypt(pan) : null;
       data.panLast4 = pan ? pan.slice(-4) : null;
+    }
+    if (joiningDate !== undefined && joiningDate !== fromDbDate(before.joiningDate)) {
+      await moveJoiningDate(tx, before, joiningDate, dob === undefined ? fromDbDateOrNull(before.dob) : dob, ctx);
+      data.joiningDate = toDbDate(joiningDate);
     }
     const after = await tx.employee.update({ where: { id }, data });
     await audit.record(tx, ctx, { action: 'employee.update', entityType: 'Employee', entityId: id, before, after });
@@ -358,6 +364,63 @@ export async function updateEmployee(user: AuthUser, id: string, body: z.infer<t
   });
   if (resubmitted) await notifyHrOfSubmission(user, id, await primaryBuOf(id), 'resubmitted');
   return employeeDetail(prisma, user, id);
+}
+
+const JOINING_DATE_ACTION = 'employee.joiningDate.update';
+
+/**
+ * Checks a corrected joining date and moves the start of the first job row with it, so the person is in their
+ * manager's team from the day they joined. This is the one place a past job row changes: it corrects a wrong
+ * date rather than recording a change of job. The change gets its own audit entry (previous and new date).
+ */
+async function moveJoiningDate(
+  tx: Tx,
+  before: { id: string; joiningDate: Date; exitDate: Date | null },
+  joiningDate: string,
+  dob: string | null,
+  ctx: RequestContext,
+) {
+  const invalid = (message: string) => Errors.validation([{ path: ['joiningDate'], message }]);
+  if (joiningDate < '1950-01-01') throw invalid('The joining date is too far in the past');
+  if (dob && joiningDate <= dob) throw invalid('The joining date must be after the date of birth');
+  if (before.exitDate && joiningDate > fromDbDate(before.exitDate)) throw invalid('The joining date is after the exit date');
+
+  const date = toDbDate(joiningDate);
+  const where = { employeeId: before.id };
+  const [mark, duty, leave, first] = [
+    await tx.attendanceMark.findFirst({ where: { ...where, date: { lt: date } }, orderBy: { date: 'asc' }, select: { date: true } }),
+    await tx.dutyAssignment.findFirst({ where: { ...where, duty: { dutyDate: { lt: date } } }, select: { duty: { select: { dutyDate: true } } }, orderBy: { duty: { dutyDate: 'asc' } } }),
+    await tx.leaveRequest.findFirst({ where: { ...where, status: { in: ['PENDING', 'APPROVED'] }, fromDate: { lt: date } }, orderBy: { fromDate: 'asc' }, select: { fromDate: true } }),
+    await tx.employeeJob.findFirst({ where, orderBy: { effectiveFrom: 'asc' } }),
+  ];
+  const earliest = [mark?.date, duty?.duty.dutyDate, leave?.fromDate].filter((d) => d !== undefined).map(fromDbDate).sort()[0];
+  if (earliest) {
+    throw Errors.conflict('JOINING_DATE_AFTER_RECORDS', `The employee already has attendance, leave or duties from ${earliest}; the joining date cannot be later`, { earliest });
+  }
+  if (first?.effectiveTo && date >= first.effectiveTo) {
+    throw Errors.conflict('JOINING_DATE_AFTER_RECORDS', `The employee changed job on ${fromDbDate(first.effectiveTo)}; the joining date must be earlier`, { earliest: fromDbDate(first.effectiveTo) });
+  }
+  if (first && (first.effectiveFrom < date || first.effectiveFrom.getTime() === before.joiningDate.getTime())) {
+    const moved = await tx.employeeJob.update({ where: { id: first.id }, data: { effectiveFrom: date } });
+    await audit.record(tx, ctx, { action: 'employeeJob.joiningDateMoved', entityType: 'EmployeeJob', entityId: first.id, before: first, after: moved });
+  }
+  await audit.record(tx, ctx, {
+    action: JOINING_DATE_ACTION,
+    entityType: 'Employee',
+    entityId: before.id,
+    before: { joiningDate: fromDbDate(before.joiningDate) },
+    after: { joiningDate },
+  });
+}
+
+/** Director: who changed the joining date, when, and from / to which date (from the audit log). */
+export async function joiningDateHistory(user: AuthUser, id: string) {
+  await findEmployeeInScope(prisma, user, id);
+  const rows = await prisma.auditLog.findMany({ where: { entityType: 'Employee', entityId: id, action: JOINING_DATE_ACTION }, orderBy: [{ at: 'desc' }, { id: 'desc' }] });
+  const users = await prisma.user.findMany({ where: { id: { in: rows.flatMap((r) => (r.actorUserId ? [r.actorUserId] : [])) } }, select: { id: true, name: true } });
+  const name = new Map(users.map((u) => [u.id, u.name]));
+  const dateIn = (v: unknown) => (v as { joiningDate: string }).joiningDate;
+  return { items: rows.map((r) => ({ from: dateIn(r.before), to: dateIn(r.after), changedByName: (r.actorUserId && name.get(r.actorUserId)) || 'System', changedAt: r.at.toISOString() })) };
 }
 
 async function primaryBuOf(employeeId: string): Promise<string> {
@@ -485,13 +548,13 @@ async function applyJobChange(tx: Tx, employeeId: string, change: JobChange, lev
   const depotId = change.depotId ?? open.depotId;
   if (change.depotId) {
     const depot = await tx.depot.findFirst({ where: { id: depotId, deletedAt: null } });
-    if (!depot) throw Errors.notFound('Depot');
+    if (!depot) throw Errors.notFound('Division');
     if (level === 'STAFF' && !bus.ids.includes(depot.businessUnitId)) {
       // Staff belong to exactly one BU: moving to another BU's depot moves their membership too.
       await setMemberships(tx, employeeId, [depot.businessUnitId], depot.businessUnitId, ctx);
       bus.ids = [depot.businessUnitId];
     } else if (level !== 'STAFF' && level !== 'DIRECTOR' && !bus.ids.includes(depot.businessUnitId)) {
-      throw Errors.validation([{ path: ['depotId'], message: 'The depot must be in one of the employee’s business units' }]);
+      throw Errors.validation([{ path: ['depotId'], message: 'The division must be in one of the employee’s business units' }]);
     }
   }
   const reportingTo = change.reportingToEmployeeId ?? open.reportingToEmployeeId;

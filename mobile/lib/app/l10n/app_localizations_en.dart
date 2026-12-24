@@ -98,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navApprovals => 'Approvals';
 
   @override
-  String get navDepots => 'Depots';
+  String get navDepots => 'Divisions';
 
   @override
   String get navReports => 'Reports';
@@ -146,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get omCardAttendance => 'Mark attendance';
 
   @override
-  String get omCardExpiring => 'Expiring documents in my depots';
+  String get omCardExpiring => 'Expiring documents in my divisions';
 
   @override
   String get omCardMyRequests => 'Requests I raised';
@@ -158,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rmCardNoShows => 'No-shows and unfilled duties';
 
   @override
-  String get rmCardExpiryRisk => 'Expiry risk by depot';
+  String get rmCardExpiryRisk => 'Expiry risk by division';
 
   @override
   String get headCardAttendance => 'Attendance %';
@@ -203,11 +203,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scopeRegions => 'Regions';
 
   @override
-  String get scopeDepots => 'Depots';
+  String get scopeDepots => 'Divisions';
 
   @override
   String get scopeNone =>
-      'No depots or regions assigned yet. Ask HR to set your scope.';
+      'No divisions or regions assigned yet. Ask HR to set your scope.';
 
   @override
   String get navDocuments => 'Verify';
@@ -267,7 +267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisMonth => 'This month';
 
   @override
-  String get depot => 'Depot';
+  String get depot => 'Division';
 
   @override
   String get employee => 'Employee';
@@ -294,7 +294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catMechanic => 'Mechanic';
 
   @override
-  String get catDepotStaff => 'Depot staff';
+  String get catDepotStaff => 'Division staff';
 
   @override
   String get catOffice => 'Office';
@@ -478,6 +478,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attPresentShort => 'P';
 
   @override
+  String get attOneAndHalf => '1.5 shifts';
+
+  @override
+  String get attOneAndHalfShort => '1.5P';
+
+  @override
+  String get attDouble => '2 shifts';
+
+  @override
+  String get attDoubleShort => '2P';
+
+  @override
+  String get totalShifts => 'Total shifts';
+
+  @override
+  String shiftsToday(String shifts) {
+    return '$shifts shifts worked';
+  }
+
+  @override
   String get attAbsentShort => 'A';
 
   @override
@@ -645,7 +665,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get effectiveFrom => 'Effective from';
 
   @override
-  String get depotUnchanged => 'Depot (leave empty to keep)';
+  String get depotUnchanged => 'Division (leave empty to keep)';
 
   @override
   String get designation => 'Designation';
@@ -804,7 +824,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noShowsUnfilled => 'No-shows / unfilled today';
 
   @override
-  String get depotComparison => 'Depots';
+  String get depotComparison => 'Divisions';
 
   @override
   String get unfilled => 'Unfilled';
@@ -996,7 +1016,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The edit window for this day has closed. Request a correction to change a mark.';
 
   @override
-  String get noTeam => 'No employees at this depot on this date.';
+  String get noTeam => 'No employees at this division on this date.';
 
   @override
   String get onLeave => 'Leave';
@@ -1660,7 +1680,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadPdf => 'PDF';
 
   @override
-  String get muster => 'Muster';
+  String get muster => 'Master';
 
   @override
   String get summary => 'Summary';
@@ -1841,17 +1861,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get performanceSelectRating => 'Choose 1 to 5 stars';
 
   @override
-  String get addDepot => 'Add depot';
+  String get addDepot => 'Add division';
 
   @override
   String get addRegion => 'Add region';
 
   @override
   String get noDepotsYet =>
-      'No depots yet. Add one before creating users or employees.';
+      'No divisions yet. Add one before creating users or employees.';
 
   @override
-  String get depotCreated => 'Depot added';
+  String get depotCreated => 'Division added';
 
   @override
   String get regionName => 'Region name';
@@ -1860,17 +1880,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codeLabel => 'Code';
 
   @override
-  String get depotName => 'Depot name';
+  String get depotName => 'Division name';
 
   @override
   String get stateCode => 'State code (2 letters, e.g. MH)';
 
   @override
-  String get baseDepot => 'Base depot';
+  String get baseDepot => 'Base division';
 
   @override
   String get noDepotsForBu =>
-      'No depot in this business unit yet. Add one under More → Depots first.';
+      'No division in this business unit yet. Add one under More → Divisions first.';
 
   @override
   String get region => 'Region';
@@ -1985,4 +2005,81 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get deleteMetric => 'Delete metric';
+
+  @override
+  String deleteMetricConfirm(String name) {
+    return 'Delete $name? It can no longer be entered. Values already entered stay in past weeks.';
+  }
+
+  @override
+  String get metricDeleted => 'Metric deleted';
+
+  @override
+  String get joiningDateHistory => 'Joining date changes';
+
+  @override
+  String joiningDateChange(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String changedByAt(String name, String when) {
+    return '$name, $when';
+  }
+
+  @override
+  String get allowanceReport => 'Allowance report';
+
+  @override
+  String get bankReportHelp =>
+      'Approved allowances whose start date is in this period, at the approved amount.';
+
+  @override
+  String get bankApwTitle => 'IOB accounts (APW)';
+
+  @override
+  String get bankApoTitle => 'Other banks (APO)';
+
+  @override
+  String bankDownload(String format) {
+    return 'Download $format (Excel)';
+  }
+
+  @override
+  String bankFileTotals(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allowances',
+      one: '1 allowance',
+      zero: 'No allowances',
+    );
+    return '$_temp0 · $amount';
+  }
+
+  @override
+  String bankWarningsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are',
+      one: '1 person is',
+    );
+    return '$_temp0 left out: bank details incomplete';
+  }
+
+  @override
+  String get bankMissingAccount => 'Account number missing';
+
+  @override
+  String get bankInvalidAccount => 'Account number invalid';
+
+  @override
+  String get bankMissingIfsc => 'IFSC missing';
+
+  @override
+  String get bankInvalidIfsc => 'IFSC invalid';
 }

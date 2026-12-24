@@ -35,7 +35,7 @@ class AttendanceReportRowsInner {
   @JsonKey(name: r'businessUnitCode', required: true, includeIfNull: true)
   final String? businessUnitCode;
 
-  /// One per day: P, A, HD, L, OD, WO, H; suffix * = pending approval, ! = rejected; empty = no mark
+  /// One per day: P, 1.5P, 2P, A, HD, L, OD, WO, H; suffix * = pending approval, ! = rejected; empty = no mark
   @JsonKey(name: r'codes', required: true, includeIfNull: false)
   final List<String> codes;
 

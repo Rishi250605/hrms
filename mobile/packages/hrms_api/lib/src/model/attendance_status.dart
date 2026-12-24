@@ -5,9 +5,14 @@
 // ignore_for_file: unused_element
 import 'package:json_annotation/json_annotation.dart';
 
+/// ONE_AND_HALF_SHIFT = 1.5P (1.5 shifts), DOUBLE_SHIFT = 2P (2 shifts)
 enum AttendanceStatus {
   @JsonValue(r'PRESENT')
   PRESENT(r'PRESENT'),
+  @JsonValue(r'ONE_AND_HALF_SHIFT')
+  ONE_AND_HALF_SHIFT(r'ONE_AND_HALF_SHIFT'),
+  @JsonValue(r'DOUBLE_SHIFT')
+  DOUBLE_SHIFT(r'DOUBLE_SHIFT'),
   @JsonValue(r'ABSENT')
   ABSENT(r'ABSENT'),
   @JsonValue(r'HALF_DAY')

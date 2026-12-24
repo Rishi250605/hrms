@@ -78,7 +78,7 @@ beforeAll(async () => {
   }
 
   // Allowances.
-  const type = await post(h.hr, '/allowance-types', { code: 'BATTA', name: 'Batta' });
+  const type = await post(h.hr, '/allowance-types', { code: 'NIGHT_HALT', name: 'Night halt' });
   const allowance = (o: object = {}) => ({ allowanceTypeId: type.body.id, amountPaise: 20000, fromDate: today, comment: 'Night run', ...o });
   for (const [who, body] of [
     [h.rm, allowance({ beneficiaryEmployeeIds: [h.d1.id] })],

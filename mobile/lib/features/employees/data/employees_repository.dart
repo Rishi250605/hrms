@@ -102,6 +102,10 @@ class EmployeesRepository {
   Future<EmployeeDetail> update(String id, EmployeeUpdateBody body) =>
       guardApi(() async => (await _employees.updateEmployee(id: id, employeeUpdateBody: body)).data!);
 
+  /// Director: past changes of the joining date, newest first.
+  Future<List<JoiningDateHistoryItemsInner>> joiningDateHistory(String id) =>
+      guardApi(() async => (await _employees.getJoiningDateHistory(id: id)).data!.items);
+
   /// Soft-deletes a record added by mistake (409 EMPLOYEE_HAS_HISTORY when the person must be exited instead).
   Future<void> delete(String id) => guardApi(() async {
     await _employees.deleteEmployee(id: id);

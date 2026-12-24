@@ -118,7 +118,7 @@ export async function updateDepot(id: string, body: z.infer<typeof DepotUpdateBo
   await assertRefs(body.regionId, body.businessUnitId);
   return prisma.$transaction(async (tx) => {
     const before = await tx.depot.findFirst({ where: { id, deletedAt: null } });
-    if (!before) throw Errors.notFound('Depot');
+    if (!before) throw Errors.notFound('Division');
     const after = await tx.depot.update({ where: { id }, data: body, include: depotInclude });
     await audit.record(tx, ctx, { action: 'depot.update', entityType: 'Depot', entityId: id, before, after });
     return toDepotItem(after);
@@ -129,10 +129,10 @@ export async function updateDepot(id: string, body: z.infer<typeof DepotUpdateBo
 export async function archiveDepot(id: string, ctx: RequestContext) {
   await prisma.$transaction(async (tx) => {
     const before = await tx.depot.findFirst({ where: { id, deletedAt: null } });
-    if (!before) throw Errors.notFound('Depot');
+    if (!before) throw Errors.notFound('Division');
     const today = toDbDate(todayIst());
     const inUse = await tx.employeeJob.count({ where: { depotId: id, OR: [{ effectiveTo: null }, { effectiveTo: { gt: today } }] } });
-    if (inUse > 0) throw Errors.conflict('DEPOT_IN_USE', 'Employees are still assigned to this depot', { employees: inUse });
+    if (inUse > 0) throw Errors.conflict('DEPOT_IN_USE', 'Employees are still assigned to this division', { employees: inUse });
     const after = await tx.depot.update({ where: { id }, data: { deletedAt: new Date() } });
     await audit.record(tx, ctx, { action: 'depot.archive', entityType: 'Depot', entityId: id, before, after });
   });

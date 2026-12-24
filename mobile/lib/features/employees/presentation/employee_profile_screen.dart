@@ -126,10 +126,11 @@ class _Profile extends ConsumerWidget {
 
     Future<void> edit() async {
       final saved = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => EmployeeEditScreen(employee: e, canSetPan: isHr || isDirector, canEditEmpCode: isDirector)),
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => EmployeeEditScreen(employee: e, canSetPan: isHr || isDirector, isDirector: isDirector)),
       );
       if (saved == true) {
         ref.invalidate(employeeDetailProvider(e.id));
+        ref.invalidate(joiningDateHistoryProvider(e.id));
         ref.invalidate(employeeListProvider);
         if (context.mounted) showMessage(context, l10n.saved);
       }
@@ -318,11 +319,37 @@ class _Profile extends ConsumerWidget {
             if (e.panMasked != null) _kv('PAN', e.panMasked!),
           ],
         ),
+        if (isDirector) _JoiningDateHistory(employeeId: e.id),
       ],
     );
   }
 
   Widget _kv(String k, String v) => ListTile(dense: true, title: Text(k), trailing: Text(v));
+}
+
+/// Director: previous and new joining date, who changed it and when. Hidden until there is a change.
+class _JoiningDateHistory extends ConsumerWidget {
+  const _JoiningDateHistory({required this.employeeId});
+
+  final String employeeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final items = ref.watch(joiningDateHistoryProvider(employeeId)).value ?? const [];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return _Section(
+      title: l10n.joiningDateHistory,
+      children: [
+        for (final c in items)
+          ListTile(
+            dense: true,
+            title: Text(l10n.joiningDateChange(formatDate(c.from), formatDate(c.to))),
+            subtitle: Text(l10n.changedByAt(c.changedByName, formatDateTime(c.changedAt))),
+          ),
+      ],
+    );
+  }
 }
 
 class _Section extends StatelessWidget {

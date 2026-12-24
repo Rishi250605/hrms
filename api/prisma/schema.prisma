@@ -590,6 +590,10 @@ enum RequestStatus {
 
 enum AttendanceStatus {
   PRESENT
+  /// 1.5P: present for one and a half shifts.
+  ONE_AND_HALF_SHIFT
+  /// 2P: present for two shifts.
+  DOUBLE_SHIFT
   ABSENT
   HALF_DAY
   ON_LEAVE
@@ -947,16 +951,18 @@ model Task {
 
 /// Weekly KPIs the director fills per person (seeded: Mileage, Employee count, Maintenance); configurable.
 model PerformanceMetric {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  code        String   @unique
+  id          String    @id @default(uuid(7)) @db.Uuid
+  code        String    @unique
   name        String
   /// Display unit, e.g. "km/l", "count", "₹". TODO(business): confirm units.
   unit        String?
-  sortOrder   Int      @default(0) @map("sort_order")
-  isActive    Boolean  @default(true) @map("is_active")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdById String?  @map("created_by_id") @db.Uuid
+  sortOrder   Int       @default(0) @map("sort_order")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdById String?   @map("created_by_id") @db.Uuid
+  /// Soft delete: the metric disappears from lists and entry, but weeks that hold a value still show it.
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   values PerformanceMetricValue[]
 

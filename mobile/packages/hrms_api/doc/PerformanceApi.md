@@ -10,6 +10,7 @@ All URIs are relative to */api/v1*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**createPerformanceMetric**](PerformanceApi.md#createperformancemetric) | **POST** /performance-metrics | Add a weekly metric
+[**deletePerformanceMetric**](PerformanceApi.md#deleteperformancemetric) | **DELETE** /performance-metrics/{id} | Delete a weekly metric (past weekly values are kept and still shown)
 [**getPerformance**](PerformanceApi.md#getperformance) | **GET** /performance/employees/{employeeId} | A person&#39;s rating history and weekly values (self, HR in the BU, director)
 [**listPerformanceMetrics**](PerformanceApi.md#listperformancemetrics) | **GET** /performance-metrics | Weekly performance metrics (Mileage, Employee count, Maintenance, …)
 [**listPerformancePeople**](PerformanceApi.md#listperformancepeople) | **GET** /performance/people | RMs, OMs and HRs in my business units with their latest rating (HR / director)
@@ -57,6 +58,48 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deletePerformanceMetric**
+> deletePerformanceMetric(id)
+
+Delete a weekly metric (past weekly values are kept and still shown)
+
+Roles: DIRECTOR.
+
+### Example
+```dart
+import 'package:hrms_api/api.dart';
+
+final api = HrmsApi().getPerformanceApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.deletePerformanceMetric(id);
+} on DioException catch (e) {
+    print('Exception when calling PerformanceApi->deletePerformanceMetric: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

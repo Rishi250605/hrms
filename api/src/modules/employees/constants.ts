@@ -18,3 +18,7 @@ export const DEFAULT_DOCUMENT_REQUIREMENTS: Partial<Record<EmployeeCategory, Doc
  */
 export const UNAPPROVED_STATUSES = ['PENDING_APPROVAL', 'REJECTED'] as const;
 export const isUnapproved = (status: string) => (UNAPPROVED_STATUSES as readonly string[]).includes(status);
+
+/** Shape of bank details, checked on entry and again before a bank payment file is written. */
+export const IFSC_PATTERN = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+export const BANK_ACCOUNT_PATTERN = /^\d{9,18}$/;

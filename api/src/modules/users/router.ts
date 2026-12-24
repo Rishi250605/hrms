@@ -59,7 +59,7 @@ export const usersRouter = new ModuleRouter('/users', 'Users')
     access: director,
     body: UserCreateBody,
     response: { status: 201, description: 'Created', schema: UserItem },
-    errors: { 404: 'Business unit, depot or employee not found', 409: 'Employee ID or phone already used', 422: 'INVALID_REPORTING_LINE or INVALID_EMP_CODE' },
+    errors: { 404: 'Business unit, division or employee not found', 409: 'Employee ID or phone already used', 422: 'INVALID_REPORTING_LINE or INVALID_EMP_CODE' },
     handler: controller.create,
   })
   .route({

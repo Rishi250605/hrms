@@ -20,6 +20,10 @@ class AttendanceReportSummary {
   AttendanceReportSummary({
     required this.present,
 
+    required this.oneAndHalfShift,
+
+    required this.doubleShift,
+
     required this.absent,
 
     required this.halfDay,
@@ -32,6 +36,8 @@ class AttendanceReportSummary {
 
     required this.holiday,
 
+    required this.totalShifts,
+
     required this.pending,
 
     required this.rejected,
@@ -39,8 +45,17 @@ class AttendanceReportSummary {
     required this.notMarked,
   });
 
+  /// Days with one full shift (P)
   @JsonKey(name: r'present', required: true, includeIfNull: false)
   final int present;
+
+  /// Days marked 1.5P
+  @JsonKey(name: r'oneAndHalfShift', required: true, includeIfNull: false)
+  final int oneAndHalfShift;
+
+  /// Days marked 2P
+  @JsonKey(name: r'doubleShift', required: true, includeIfNull: false)
+  final int doubleShift;
 
   @JsonKey(name: r'absent', required: true, includeIfNull: false)
   final int absent;
@@ -60,6 +75,10 @@ class AttendanceReportSummary {
   @JsonKey(name: r'holiday', required: true, includeIfNull: false)
   final int holiday;
 
+  /// P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1 (approved days)
+  @JsonKey(name: r'totalShifts', required: true, includeIfNull: false)
+  final num totalShifts;
+
   /// Self-marks waiting for approval
   @JsonKey(name: r'pending', required: true, includeIfNull: false)
   final int pending;
@@ -76,12 +95,15 @@ class AttendanceReportSummary {
       identical(this, other) ||
       other is AttendanceReportSummary &&
           other.present == present &&
+          other.oneAndHalfShift == oneAndHalfShift &&
+          other.doubleShift == doubleShift &&
           other.absent == absent &&
           other.halfDay == halfDay &&
           other.leave == leave &&
           other.onDuty == onDuty &&
           other.weeklyOff == weeklyOff &&
           other.holiday == holiday &&
+          other.totalShifts == totalShifts &&
           other.pending == pending &&
           other.rejected == rejected &&
           other.notMarked == notMarked;
@@ -89,12 +111,15 @@ class AttendanceReportSummary {
   @override
   int get hashCode =>
       present.hashCode +
+      oneAndHalfShift.hashCode +
+      doubleShift.hashCode +
       absent.hashCode +
       halfDay.hashCode +
       leave.hashCode +
       onDuty.hashCode +
       weeklyOff.hashCode +
       holiday.hashCode +
+      totalShifts.hashCode +
       pending.hashCode +
       rejected.hashCode +
       notMarked.hashCode;

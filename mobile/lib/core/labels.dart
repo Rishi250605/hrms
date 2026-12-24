@@ -68,6 +68,8 @@ extension EnumLabels on AppLocalizations {
 
   String attendanceStatus(AttendanceStatus s) => switch (s) {
     AttendanceStatus.PRESENT => attPresent,
+    AttendanceStatus.ONE_AND_HALF_SHIFT => attOneAndHalf,
+    AttendanceStatus.DOUBLE_SHIFT => attDouble,
     AttendanceStatus.ABSENT => attAbsent,
     AttendanceStatus.HALF_DAY => attHalfDay,
     AttendanceStatus.ON_LEAVE => attOnLeave,
@@ -79,6 +81,8 @@ extension EnumLabels on AppLocalizations {
   /// One or two letters for the compact attendance selector.
   String attendanceShort(AttendanceStatus s) => switch (s) {
     AttendanceStatus.PRESENT => attPresentShort,
+    AttendanceStatus.ONE_AND_HALF_SHIFT => attOneAndHalfShort,
+    AttendanceStatus.DOUBLE_SHIFT => attDoubleShort,
     AttendanceStatus.ABSENT => attAbsentShort,
     AttendanceStatus.HALF_DAY => attHalfDayShort,
     AttendanceStatus.ON_LEAVE => attOnLeaveShort,

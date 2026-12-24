@@ -53,7 +53,7 @@ const report = async (who: Login, extra = '') => {
 const people = (r: Awaited<ReturnType<typeof report>>) => r.rows.map((x) => x.employee.employeeId).sort();
 
 describe('attendance report (§9.1)', () => {
-  it('muster codes and summary per employee', async () => {
+  it('master codes and summary per employee', async () => {
     const r = await report(h.rm);
     expect(r.days).toEqual([from, yesterday, today]);
     const d1 = r.rows.find((x) => x.employee.employeeId === h.d1.id)!;
@@ -64,6 +64,28 @@ describe('attendance report (§9.1)', () => {
     const self = r.rows.find((x) => x.employee.employeeId === h.rm.employeeId)!;
     expect(self.codes[2]).toBe('P*');
     expect(self.summary).toMatchObject({ present: 0, pending: 1 });
+  });
+
+  it('1.5P and 2P: codes, counts, total shifts, status filter and dashboard', async () => {
+    await prisma.attendanceMark.deleteMany({ where: { employeeId: { in: [h.d1.id, h.d3.id] } } });
+    await mark(h.d1.id, org.nls.id, from, 'DOUBLE_SHIFT', h.rm);
+    await mark(h.d1.id, org.nls.id, yesterday, 'ONE_AND_HALF_SHIFT', h.rm);
+    await mark(h.d1.id, org.nls.id, today, 'DOUBLE_SHIFT', h.rm);
+    await mark(h.d3.id, org.nls.id, today, 'ONE_AND_HALF_SHIFT', h.rm2);
+    await mark(h.d3.id, org.nls.id, yesterday, 'HALF_DAY', h.rm2);
+    await mark(h.d3.id, org.nls.id, from, 'PRESENT', h.rm2);
+    const r = await report(h.hr);
+    const row = (id: string) => r.rows.find((x) => x.employee.employeeId === id)!;
+    expect(row(h.d1.id).codes).toEqual(['2P', '1.5P', '2P']);
+    expect(row(h.d1.id).summary).toMatchObject({ present: 0, oneAndHalfShift: 1, doubleShift: 2, totalShifts: 5.5, notMarked: 0 });
+    expect(row(h.d3.id).summary).toMatchObject({ present: 1, halfDay: 1, oneAndHalfShift: 1, totalShifts: 3 });
+    // A self-mark that is not approved yet earns no shifts.
+    expect(row(h.rm.employeeId).summary).toMatchObject({ pending: 1, totalShifts: 0 });
+    expect(people(await report(h.hr, '&status=DOUBLE_SHIFT'))).toEqual([h.d1.id]);
+
+    const dash = await request(app).get(`${api}/reports/dashboard?businessUnitId=${org.nls.id}`).set(h.director.headers);
+    // d1 2P + d3 1.5P + d2 half day: two people present, 4 shifts.
+    expect(dash.body.businessUnits[0].today).toMatchObject({ present: 2, halfDay: 1, shifts: 4, presentPct: 31.3 });
   });
 
   it('visibility (§11 Reports): RM self + team; OM self + RMs + RMs’ teams; HR all in BUs; director all', async () => {
@@ -109,8 +131,8 @@ describe('attendance report (§9.1)', () => {
     expect(file.status).toBe(200);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(file.body as never);
-    expect(wb.worksheets.map((w) => w.name)).toEqual(['Muster', 'Summary']);
-    expect(wb.getWorksheet('Muster')!.rowCount).toBe(5 + 4);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['Master', 'Summary']);
+    expect(wb.getWorksheet('Master')!.rowCount).toBe(5 + 4);
 
     const pdf = await request(app).get(`${api}/reports/attendance/export?format=pdf&from=${from}&to=${today}`).set(h.director.headers);
     expect(pdf.status).toBe(200);
@@ -124,8 +146,8 @@ describe('attendance report (§9.1)', () => {
 
 describe('dashboard (§9.2)', () => {
   it('director: a card per business unit with today, pending approvals, allowances and tasks', async () => {
-    const batta = await prisma.allowanceType.create({ data: { code: 'BATTA', name: 'Batta' } });
-    await request(app).post(`${api}/allowances`).set(h.rm.headers).send({ allowanceTypeId: batta.id, amountPaise: 25_000, fromDate: today, comment: 'Trip' });
+    const nightHalt = await prisma.allowanceType.create({ data: { code: 'NIGHT_HALT', name: 'Night halt' } });
+    await request(app).post(`${api}/allowances`).set(h.rm.headers).send({ allowanceTypeId: nightHalt.id, amountPaise: 25_000, fromDate: today, comment: 'Trip' });
     await request(app).post(`${api}/tasks`).set(h.om.headers).send({ businessUnitId: org.nls.id, title: 'Inspect trucks', assigneeEmployeeIds: [h.rm.employeeId, h.rm2.employeeId] });
     const res = await request(app).get(`${api}/reports/dashboard`).set(h.director.headers);
     expect(res.status).toBe(200);

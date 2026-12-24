@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **businessUnitIds** | **List&lt;String&gt;** | Required except for the director | [optional] 
 **primaryBusinessUnitId** | **String** |  | [optional] 
 **reportingToEmployeeId** | **String** | One role up, sharing a BU (none for the director) | [optional] 
-**depotId** | **String** | Base depot for a new employee (must be in one of the BUs) | [optional] 
+**depotId** | **String** | Base division for a new employee (must be in one of the BUs) | [optional] 
 **designation** | **String** |  | [optional] 
 **joiningDate** | **String** | Calendar date (IST business date) | [optional] 
 **password** | **String** |  | 

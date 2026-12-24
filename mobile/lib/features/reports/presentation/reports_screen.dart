@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../core/format.dart';
 import '../../../core/session.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/bu_switcher.dart';
@@ -17,9 +18,11 @@ part 'reports_screen.g.dart';
 @riverpod
 Future<AttendanceReport> attendanceReport(Ref ref, ReportFilter filter) => ref.watch(reportsRepositoryProvider).attendance(filter);
 
-/// Colour per muster code (§9.1): P / A / HD / L / OD / WO / H.
+/// Colour per code of the master sheet (§9.1): P / 1.5P / 2P / A / HD / L / OD / WO / H.
 Color? musterColor(String code) => switch (code.replaceAll(RegExp(r'[*!]$'), '')) {
   'P' => Colors.green.withValues(alpha: 0.25),
+  '1.5P' => Colors.green.withValues(alpha: 0.4),
+  '2P' => Colors.green.withValues(alpha: 0.55),
   'A' => Colors.red.withValues(alpha: 0.25),
   'HD' => Colors.orange.withValues(alpha: 0.25),
   'L' => Colors.blue.withValues(alpha: 0.2),
@@ -28,7 +31,7 @@ Color? musterColor(String code) => switch (code.replaceAll(RegExp(r'[*!]$'), '')
   _ => null,
 };
 
-/// Attendance report (§9.1): monthly muster grid or per-employee summary, Excel / PDF download.
+/// Attendance report (§9.1): monthly master grid or per-employee summary, Excel / PDF download.
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
 
@@ -143,7 +146,7 @@ class _MusterGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const nameW = 150.0;
-    const cellW = 34.0;
+    const cellW = 40.0;
     const rowH = 36.0;
     Widget cell(String text, {Color? color, double w = cellW, bool bold = false, Alignment align = Alignment.center}) => Container(
       width: w,
@@ -212,11 +215,14 @@ class _SummaryTable extends StatelessWidget {
           columns: [
             DataColumn(label: Text(l10n.name)),
             DataColumn(label: Text(l10n.attPresentShort), numeric: true),
+            DataColumn(label: Text(l10n.attOneAndHalfShort), numeric: true),
+            DataColumn(label: Text(l10n.attDoubleShort), numeric: true),
             DataColumn(label: Text(l10n.attAbsentShort), numeric: true),
             DataColumn(label: Text(l10n.attHalfDayShort), numeric: true),
             DataColumn(label: Text(l10n.attOnLeaveShort), numeric: true),
             DataColumn(label: Text(l10n.attOnDutyShort), numeric: true),
             DataColumn(label: Text(l10n.attWeeklyOffShort), numeric: true),
+            DataColumn(label: Text(l10n.totalShifts), numeric: true),
             DataColumn(label: Text(l10n.pendingApproval), numeric: true),
             DataColumn(label: Text(l10n.notMarked), numeric: true),
           ],
@@ -227,15 +233,18 @@ class _SummaryTable extends StatelessWidget {
                   DataCell(Text('${r.employee.name}\n${r.employee.empCode}')),
                   for (final v in [
                     r.summary.present,
+                    r.summary.oneAndHalfShift,
+                    r.summary.doubleShift,
                     r.summary.absent,
                     r.summary.halfDay,
                     r.summary.leave,
                     r.summary.onDuty,
                     r.summary.weeklyOff + r.summary.holiday,
+                    r.summary.totalShifts,
                     r.summary.pending,
                     r.summary.notMarked,
                   ])
-                    DataCell(Text('$v')),
+                    DataCell(Text(formatDays(v))),
                 ],
               ),
           ],

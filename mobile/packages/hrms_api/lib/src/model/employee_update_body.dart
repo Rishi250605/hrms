@@ -24,6 +24,8 @@ class EmployeeUpdateBody {
   EmployeeUpdateBody({
     this.empCode,
 
+    this.joiningDate,
+
     this.fullName,
 
     this.phone,
@@ -56,6 +58,10 @@ class EmployeeUpdateBody {
   /// Director only: change the Employee ID (BU code + digits; also the login ID of a manager)
   @JsonKey(name: r'empCode', required: false, includeIfNull: false)
   final String? empCode;
+
+  /// Director only. Not before 1950 or the date of birth, not after the exit date, a later job row or existing attendance / duties
+  @JsonKey(name: r'joiningDate', required: false, includeIfNull: false)
+  final String? joiningDate;
 
   @JsonKey(name: r'fullName', required: false, includeIfNull: false)
   final String? fullName;
@@ -108,6 +114,7 @@ class EmployeeUpdateBody {
       identical(this, other) ||
       other is EmployeeUpdateBody &&
           other.empCode == empCode &&
+          other.joiningDate == joiningDate &&
           other.fullName == fullName &&
           other.phone == phone &&
           other.altPhone == altPhone &&
@@ -126,6 +133,7 @@ class EmployeeUpdateBody {
   @override
   int get hashCode =>
       empCode.hashCode +
+      joiningDate.hashCode +
       fullName.hashCode +
       phone.hashCode +
       altPhone.hashCode +

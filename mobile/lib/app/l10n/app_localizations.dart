@@ -259,7 +259,7 @@ abstract class AppLocalizations {
   /// No description provided for @navDepots.
   ///
   /// In en, this message translates to:
-  /// **'Depots'**
+  /// **'Divisions'**
   String get navDepots;
 
   /// No description provided for @navReports.
@@ -343,7 +343,7 @@ abstract class AppLocalizations {
   /// No description provided for @omCardExpiring.
   ///
   /// In en, this message translates to:
-  /// **'Expiring documents in my depots'**
+  /// **'Expiring documents in my divisions'**
   String get omCardExpiring;
 
   /// No description provided for @omCardMyRequests.
@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @rmCardExpiryRisk.
   ///
   /// In en, this message translates to:
-  /// **'Expiry risk by depot'**
+  /// **'Expiry risk by division'**
   String get rmCardExpiryRisk;
 
   /// No description provided for @headCardAttendance.
@@ -457,13 +457,13 @@ abstract class AppLocalizations {
   /// No description provided for @scopeDepots.
   ///
   /// In en, this message translates to:
-  /// **'Depots'**
+  /// **'Divisions'**
   String get scopeDepots;
 
   /// No description provided for @scopeNone.
   ///
   /// In en, this message translates to:
-  /// **'No depots or regions assigned yet. Ask HR to set your scope.'**
+  /// **'No divisions or regions assigned yet. Ask HR to set your scope.'**
   String get scopeNone;
 
   /// No description provided for @navDocuments.
@@ -583,7 +583,7 @@ abstract class AppLocalizations {
   /// No description provided for @depot.
   ///
   /// In en, this message translates to:
-  /// **'Depot'**
+  /// **'Division'**
   String get depot;
 
   /// No description provided for @employee.
@@ -637,7 +637,7 @@ abstract class AppLocalizations {
   /// No description provided for @catDepotStaff.
   ///
   /// In en, this message translates to:
-  /// **'Depot staff'**
+  /// **'Division staff'**
   String get catDepotStaff;
 
   /// No description provided for @catOffice.
@@ -988,6 +988,42 @@ abstract class AppLocalizations {
   /// **'P'**
   String get attPresentShort;
 
+  /// No description provided for @attOneAndHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'1.5 shifts'**
+  String get attOneAndHalf;
+
+  /// No description provided for @attOneAndHalfShort.
+  ///
+  /// In en, this message translates to:
+  /// **'1.5P'**
+  String get attOneAndHalfShort;
+
+  /// No description provided for @attDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'2 shifts'**
+  String get attDouble;
+
+  /// No description provided for @attDoubleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'2P'**
+  String get attDoubleShort;
+
+  /// No description provided for @totalShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Total shifts'**
+  String get totalShifts;
+
+  /// No description provided for @shiftsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{shifts} shifts worked'**
+  String shiftsToday(String shifts);
+
   /// No description provided for @attAbsentShort.
   ///
   /// In en, this message translates to:
@@ -1297,7 +1333,7 @@ abstract class AppLocalizations {
   /// No description provided for @depotUnchanged.
   ///
   /// In en, this message translates to:
-  /// **'Depot (leave empty to keep)'**
+  /// **'Division (leave empty to keep)'**
   String get depotUnchanged;
 
   /// No description provided for @designation.
@@ -1585,7 +1621,7 @@ abstract class AppLocalizations {
   /// No description provided for @depotComparison.
   ///
   /// In en, this message translates to:
-  /// **'Depots'**
+  /// **'Divisions'**
   String get depotComparison;
 
   /// No description provided for @unfilled.
@@ -1903,7 +1939,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTeam.
   ///
   /// In en, this message translates to:
-  /// **'No employees at this depot on this date.'**
+  /// **'No employees at this division on this date.'**
   String get noTeam;
 
   /// No description provided for @onLeave.
@@ -3013,7 +3049,7 @@ abstract class AppLocalizations {
   /// No description provided for @muster.
   ///
   /// In en, this message translates to:
-  /// **'Muster'**
+  /// **'Master'**
   String get muster;
 
   /// No description provided for @summary.
@@ -3319,7 +3355,7 @@ abstract class AppLocalizations {
   /// No description provided for @addDepot.
   ///
   /// In en, this message translates to:
-  /// **'Add depot'**
+  /// **'Add division'**
   String get addDepot;
 
   /// No description provided for @addRegion.
@@ -3331,13 +3367,13 @@ abstract class AppLocalizations {
   /// No description provided for @noDepotsYet.
   ///
   /// In en, this message translates to:
-  /// **'No depots yet. Add one before creating users or employees.'**
+  /// **'No divisions yet. Add one before creating users or employees.'**
   String get noDepotsYet;
 
   /// No description provided for @depotCreated.
   ///
   /// In en, this message translates to:
-  /// **'Depot added'**
+  /// **'Division added'**
   String get depotCreated;
 
   /// No description provided for @regionName.
@@ -3355,7 +3391,7 @@ abstract class AppLocalizations {
   /// No description provided for @depotName.
   ///
   /// In en, this message translates to:
-  /// **'Depot name'**
+  /// **'Division name'**
   String get depotName;
 
   /// No description provided for @stateCode.
@@ -3367,13 +3403,13 @@ abstract class AppLocalizations {
   /// No description provided for @baseDepot.
   ///
   /// In en, this message translates to:
-  /// **'Base depot'**
+  /// **'Base division'**
   String get baseDepot;
 
   /// No description provided for @noDepotsForBu.
   ///
   /// In en, this message translates to:
-  /// **'No depot in this business unit yet. Add one under More → Depots first.'**
+  /// **'No division in this business unit yet. Add one under More → Divisions first.'**
   String get noDepotsForBu;
 
   /// No description provided for @region.
@@ -3543,6 +3579,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{years, plural, =1{1-year work anniversary} other{{years}-year work anniversary}}'**
   String celebrationAnniversary(int years);
+
+  /// No description provided for @deleteMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete metric'**
+  String get deleteMetric;
+
+  /// No description provided for @deleteMetricConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? It can no longer be entered. Values already entered stay in past weeks.'**
+  String deleteMetricConfirm(String name);
+
+  /// No description provided for @metricDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric deleted'**
+  String get metricDeleted;
+
+  /// No description provided for @joiningDateHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining date changes'**
+  String get joiningDateHistory;
+
+  /// No description provided for @joiningDateChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String joiningDateChange(String from, String to);
+
+  /// No description provided for @changedByAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {when}'**
+  String changedByAt(String name, String when);
+
+  /// No description provided for @allowanceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance report'**
+  String get allowanceReport;
+
+  /// No description provided for @bankReportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved allowances whose start date is in this period, at the approved amount.'**
+  String get bankReportHelp;
+
+  /// No description provided for @bankApwTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IOB accounts (APW)'**
+  String get bankApwTitle;
+
+  /// No description provided for @bankApoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other banks (APO)'**
+  String get bankApoTitle;
+
+  /// No description provided for @bankDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {format} (Excel)'**
+  String bankDownload(String format);
+
+  /// No description provided for @bankFileTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No allowances} =1{1 allowance} other{{count} allowances}} · {amount}'**
+  String bankFileTotals(int count, String amount);
+
+  /// No description provided for @bankWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person is} other{{count} people are}} left out: bank details incomplete'**
+  String bankWarningsTitle(int count);
+
+  /// No description provided for @bankMissingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number missing'**
+  String get bankMissingAccount;
+
+  /// No description provided for @bankInvalidAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number invalid'**
+  String get bankInvalidAccount;
+
+  /// No description provided for @bankMissingIfsc.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC missing'**
+  String get bankMissingIfsc;
+
+  /// No description provided for @bankInvalidIfsc.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC invalid'**
+  String get bankInvalidIfsc;
 }
 
 class _AppLocalizationsDelegate

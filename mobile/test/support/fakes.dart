@@ -67,7 +67,7 @@ const directorUser = CurrentUser(id: 'u-dir', employeeId: 'emp-dir', empCode: 'D
 
 // ───────────────────────────── JSON fixtures ─────────────────────────────
 
-const depotJson = {'id': 'd1', 'code': 'PUN', 'name': 'Pune Depot'};
+const depotJson = {'id': 'd1', 'code': 'PUN', 'name': 'Pune Division'};
 const nlsJson = {'id': 'bu-nls', 'code': 'NLS', 'name': 'NLS Enterprises'};
 
 Map<String, dynamic> person(String id, String name, {String code = 'NLS009', String? role}) => {'employeeId': id, 'empCode': code, 'name': name, 'role': role};
@@ -77,6 +77,7 @@ Map<String, dynamic> buCardJson({String code = 'NLS', int notMarked = 2, int pen
   'today': {
     'headcount': 10,
     'present': 6,
+    'shifts': 7.5,
     'absent': 1,
     'halfDay': 0,
     'onLeave': 1,
@@ -211,7 +212,7 @@ Map<String, dynamic> allowanceJson(
   'beneficiary': person('emp-$id', beneficiary),
   'raisedBy': person('emp-rm', 'Asha Patil', code: 'NLS003', role: 'REGIONAL_MANAGER'),
   'businessUnit': nlsJson,
-  'allowanceType': {'id': 'at-batta', 'code': 'BATTA', 'name': 'Batta'},
+  'allowanceType': {'id': 'at-weekly-salary', 'code': 'WEEKLY_SALARY', 'name': 'Weekly Salary'},
   'requestedAmountPaise': amount,
   'approvedAmountPaise': approved,
   'fromDate': '2026-11-09',
@@ -855,6 +856,29 @@ class FakeRequestsRepository with Unimplemented implements RequestsRepository {
 }
 
 class FakeAllowancesRepository with Unimplemented implements AllowancesRepository {
+  final reportFilters = <BankReportFilter>[];
+
+  @override
+  Future<AllowanceBankReport> bankReport(BankReportFilter f) async {
+    reportFilters.add(f);
+    return AllowanceBankReport.fromJson({
+      'from': f.from,
+      'to': f.to,
+      'apw': {'requests': 2, 'totalPaise': 550050},
+      'apo': {'requests': 0, 'totalPaise': 0},
+      'warnings': [
+        {
+          'employeeId': 'e3',
+          'empCode': 'NLS-e3',
+          'name': 'Loadman One',
+          'issues': ['MISSING_ACCOUNT', 'INVALID_IFSC'],
+          'requests': 1,
+          'totalPaise': 20000,
+        },
+      ],
+    });
+  }
+
   final created = <AllowanceCreateBody>[];
   final approvedBatches = <String>[];
   final approvals = <(String, int?, String?)>[];
@@ -862,7 +886,7 @@ class FakeAllowancesRepository with Unimplemented implements AllowancesRepositor
 
   @override
   Future<List<AllowanceTypeItem>> types() async => [
-    AllowanceTypeItem.fromJson({'id': 'at-batta', 'code': 'BATTA', 'name': 'Batta', 'maxAmountPaise': null, 'isActive': true}),
+    AllowanceTypeItem.fromJson({'id': 'at-weekly-salary', 'code': 'WEEKLY_SALARY', 'name': 'Weekly Salary', 'maxAmountPaise': null, 'isActive': true}),
     AllowanceTypeItem.fromJson({'id': 'at-food', 'code': 'FOOD', 'name': 'Food', 'maxAmountPaise': 50000, 'isActive': true}),
   ];
 
@@ -1011,8 +1035,15 @@ class FakePerformanceRepository with Unimplemented implements PerformanceReposit
     return summary(employeeId);
   }
 
+  final deletedMetrics = <String>[];
   @override
-  Future<List<PerformanceMetricItem>> metrics() async => [for (final m in metricsJson) PerformanceMetricItem.fromJson(m)];
+  Future<List<PerformanceMetricItem>> metrics() async => [
+    for (final m in metricsJson)
+      if (!deletedMetrics.contains(m['id'])) PerformanceMetricItem.fromJson(m),
+  ];
+
+  @override
+  Future<void> deleteMetric(String id) async => deletedMetrics.add(id);
 }
 
 // ───────────────────────────── App harness ─────────────────────────────

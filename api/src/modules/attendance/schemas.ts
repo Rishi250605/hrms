@@ -4,7 +4,10 @@ import { ApprovalState, AttendanceSource, AttendanceStatus, RequestStatus } from
 import { BusinessUnitRef, DepotSummary, EmployeeCategorySchema } from '../employees/schemas.js';
 import { PersonRef, RoleSchema } from '../users/schemas.js';
 
-export const AttendanceStatusSchema = registry.register('AttendanceStatus', z.enum(AttendanceStatus));
+export const AttendanceStatusSchema = registry.register(
+  'AttendanceStatus',
+  z.enum(AttendanceStatus).openapi({ description: 'ONE_AND_HALF_SHIFT = 1.5P (1.5 shifts), DOUBLE_SHIFT = 2P (2 shifts)' }),
+);
 export const AttendanceSourceSchema = registry.register('AttendanceSource', z.enum(AttendanceSource));
 export const ApprovalStateSchema = registry.register('ApprovalState', z.enum(ApprovalState));
 export const RequestStatusSchema = registry.register('RequestStatus', z.enum(RequestStatus));
@@ -99,7 +102,7 @@ export const SelfMarkBody = registry.register(
   'SelfMarkBody',
   z.object({
     date: IsoDate,
-    status: z.enum(['PRESENT', 'ABSENT', 'HALF_DAY', 'ON_DUTY', 'WEEKLY_OFF', 'HOLIDAY']).openapi({ description: 'Leave comes from an approved leave request' }),
+    status: z.enum(['PRESENT', 'ONE_AND_HALF_SHIFT', 'DOUBLE_SHIFT', 'ABSENT', 'HALF_DAY', 'ON_DUTY', 'WEEKLY_OFF', 'HOLIDAY']).openapi({ description: 'Leave comes from an approved leave request' }),
     note: z.string().trim().max(300).optional(),
   }),
 );

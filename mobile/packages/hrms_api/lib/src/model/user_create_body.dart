@@ -86,7 +86,7 @@ class UserCreateBody {
   )
   final String? reportingToEmployeeId;
 
-  /// Base depot for a new employee (must be in one of the BUs)
+  /// Base division for a new employee (must be in one of the BUs)
   @JsonKey(name: r'depotId', required: false, includeIfNull: false)
   final String? depotId;
 

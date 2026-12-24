@@ -15,8 +15,9 @@ let h: Hierarchy;
 let cl: { id: string };
 const year = Number(todayIst().slice(0, 4));
 const from = (() => {
+  // Tests use up to from + 2 days, which must stay in the same leave year.
   const d = addDays(todayIst(), 7);
-  return d.slice(0, 4) === String(year) ? d : `${year}-12-20`;
+  return addDays(d, 2).slice(0, 4) === String(year) ? d : `${year}-12-29`;
 })();
 
 beforeEach(async () => {

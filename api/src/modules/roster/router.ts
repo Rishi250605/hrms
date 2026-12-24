@@ -24,22 +24,22 @@ export const rosterRouter = new ModuleRouter('/roster', 'Roster')
     method: 'get',
     path: '/',
     operationId: 'getRoster',
-    summary: 'Day view of a depot: duties with crew, vehicle and route',
+    summary: 'Day view of a division: duties with crew, vehicle and route',
     access: { roles: 'any' },
     query: RosterQuery,
     response: { status: 200, description: 'The roster day', schema: RosterDay },
-    errors: { 404: 'Depot not found / out of scope' },
+    errors: { 404: 'Division not found / out of scope' },
     handler: c.getRoster,
   })
   .route({
     method: 'get',
     path: '/spares',
     operationId: 'getRosterSpares',
-    summary: 'Available spares from the depot pool (documents valid, not on leave, free)',
+    summary: 'Available spares from the division pool (documents valid, not on leave, free)',
     access: { roles: 'any' },
     query: SpareQuery,
     response: { status: 200, description: 'Least-worked first', schema: SpareList },
-    errors: { 404: 'Depot or duty not found' },
+    errors: { 404: 'Division or duty not found' },
     handler: c.spares,
   })
   .route({
@@ -51,7 +51,7 @@ export const rosterRouter = new ModuleRouter('/roster', 'Roster')
     access: { roles: 'any' },
     body: RosterCopyBody,
     response: { status: 200, description: 'What was copied', schema: RosterCopyResult },
-    errors: { 404: 'Depot not found' },
+    errors: { 404: 'Division not found' },
     handler: c.copy,
   });
 
@@ -64,7 +64,7 @@ export const dutiesRouter = new ModuleRouter('/duties', 'Roster')
     access: { roles: 'any' },
     body: DutyCreateBody,
     response: { status: 201, description: 'Created', schema: DutyItem },
-    errors: { 404: 'Depot not found', 409: 'VEHICLE_DOUBLE_BOOKED or VEHICLE_NOT_AVAILABLE' },
+    errors: { 404: 'Division not found', 409: 'VEHICLE_DOUBLE_BOOKED or VEHICLE_NOT_AVAILABLE' },
     handler: c.createDuty,
   })
   .route({

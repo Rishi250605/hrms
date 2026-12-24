@@ -288,7 +288,7 @@ components:
         depotId:
           type: string
           format: uuid
-          description: Base depot for a new employee (must be in one of the BUs)
+          description: Base division for a new employee (must be in one of the BUs)
         designation:
           type: string
           minLength: 2
@@ -834,6 +834,11 @@ components:
           type: string
           example: NLS001
           description: "Director only: change the Employee ID (BU code + digits; also the login ID of a manager)"
+        joiningDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          example: 2026-11-09
+          description: Director only. Not before 1950 or the date of birth, not after the exit date, a later job row or existing attendance / duties
         fullName:
           type: string
           minLength: 2
@@ -888,6 +893,37 @@ components:
             - ACTIVE
             - SUSPENDED
           description: Suspend / reinstate. Exits go through POST /employees/{id}/exit.
+    JoiningDateHistory:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              from:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+                example: 2026-11-09
+                description: Calendar date (IST business date)
+              to:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+                example: 2026-11-09
+                description: Calendar date (IST business date)
+              changedByName:
+                type: string
+              changedAt:
+                type: string
+                format: date-time
+            required:
+              - from
+              - to
+              - changedByName
+              - changedAt
+          description: Newest first
+      required:
+        - items
     JobChangeBody:
       type: object
       properties:
@@ -1036,12 +1072,15 @@ components:
       type: string
       enum:
         - PRESENT
+        - ONE_AND_HALF_SHIFT
+        - DOUBLE_SHIFT
         - ABSENT
         - HALF_DAY
         - ON_LEAVE
         - ON_DUTY
         - WEEKLY_OFF
         - HOLIDAY
+      description: ONE_AND_HALF_SHIFT = 1.5P (1.5 shifts), DOUBLE_SHIFT = 2P (2 shifts)
     AttendanceSource:
       type: string
       enum:
@@ -1384,6 +1423,8 @@ components:
           type: string
           enum:
             - PRESENT
+            - ONE_AND_HALF_SHIFT
+            - DOUBLE_SHIFT
             - ABSENT
             - HALF_DAY
             - ON_DUTY
@@ -2106,6 +2147,86 @@ components:
       required:
         - month
         - items
+    BankDetailIssue:
+      type: string
+      enum:
+        - MISSING_ACCOUNT
+        - INVALID_ACCOUNT
+        - MISSING_IFSC
+        - INVALID_IFSC
+    BankFileTotals:
+      type: object
+      properties:
+        requests:
+          type: integer
+        totalPaise:
+          type: integer
+      required:
+        - requests
+        - totalPaise
+    AllowanceBankReport:
+      type: object
+      properties:
+        from:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          example: 2026-11-09
+          description: Calendar date (IST business date)
+        to:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          example: 2026-11-09
+          description: Calendar date (IST business date)
+        apw:
+          $ref: "#/components/schemas/BankFileTotals"
+        apo:
+          $ref: "#/components/schemas/BankFileTotals"
+        warnings:
+          type: array
+          items:
+            type: object
+            properties:
+              employeeId:
+                type: string
+                format: uuid
+              empCode:
+                type: string
+              name:
+                type: string
+              issues:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankDetailIssue"
+              requests:
+                type: integer
+              totalPaise:
+                type: integer
+            required:
+              - employeeId
+              - empCode
+              - name
+              - issues
+              - requests
+              - totalPaise
+          description: People with approved allowances who are left out of both files because their bank details are incomplete
+      required:
+        - from
+        - to
+        - apw
+        - apo
+        - warnings
+    AllowanceBankFile:
+      allOf:
+        - $ref: "#/components/schemas/SignedUrlResponse"
+        - type: object
+          properties:
+            fileName:
+              type: string
+            contentType:
+              type: string
+          required:
+            - fileName
+            - contentType
     BusinessUnitItem:
       type: object
       properties:
@@ -3608,6 +3729,13 @@ components:
       properties:
         present:
           type: integer
+          description: Days with one full shift (P)
+        oneAndHalfShift:
+          type: integer
+          description: Days marked 1.5P
+        doubleShift:
+          type: integer
+          description: Days marked 2P
         absent:
           type: integer
         halfDay:
@@ -3620,6 +3748,9 @@ components:
           type: integer
         holiday:
           type: integer
+        totalShifts:
+          type: number
+          description: P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1 (approved days)
         pending:
           type: integer
           description: Self-marks waiting for approval
@@ -3630,12 +3761,15 @@ components:
           description: Past days (from joining) with no mark
       required:
         - present
+        - oneAndHalfShift
+        - doubleShift
         - absent
         - halfDay
         - leave
         - onDuty
         - weeklyOff
         - holiday
+        - totalShifts
         - pending
         - rejected
         - notMarked
@@ -3696,7 +3830,7 @@ components:
                 type: array
                 items:
                   type: string
-                description: "One per day: P, A, HD, L, OD, WO, H; suffix * = pending approval, ! = rejected; empty = no mark"
+                description: "One per day: P, 1.5P, 2P, A, HD, L, OD, WO, H; suffix * = pending approval, ! = rejected; empty = no mark"
               summary:
                 $ref: "#/components/schemas/AttendanceReportSummary"
             required:
@@ -3751,6 +3885,10 @@ components:
                     type: integer
                   present:
                     type: integer
+                    description: People present (P, 1.5P or 2P)
+                  shifts:
+                    type: number
+                    description: "Shifts worked today: P×1 + 1.5P×1.5 + 2P×2 + HD×0.5 + OD×1"
                   absent:
                     type: integer
                   halfDay:
@@ -3767,10 +3905,11 @@ components:
                     type: integer
                   presentPct:
                     type: number
-                    description: (present + onDuty + ½ halfDay) / (headcount − leave − weekly off) × 100
+                    description: "People, not shifts: (present + onDuty + ½ halfDay) / (headcount − leave − weekly off) × 100"
                 required:
                   - headcount
                   - present
+                  - shifts
                   - absent
                   - halfDay
                   - onLeave
@@ -4697,6 +4836,12 @@ paths:
           in: query
         - schema:
             type: string
+            format: uuid
+          required: false
+          name: allowanceTypeId
+          in: query
+        - schema:
+            type: string
             pattern: ^\d{4}-\d{2}-\d{2}$
             example: 2026-11-09
             description: Calendar date (IST business date)
@@ -4836,6 +4981,155 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
           description: Role not permitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /allowances/bank-report:
+    get:
+      operationId: allowanceBankReport
+      summary: "Approved allowances split by bank (APW: IOB, APO: others), with warnings for incomplete bank details"
+      description: "Roles: HR, DIRECTOR."
+      tags:
+        - Allowances
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-11-09
+            description: Allowances whose from-date is in this period (inclusive)
+          required: true
+          description: Allowances whose from-date is in this period (inclusive)
+          name: from
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-11-09
+            description: Calendar date (IST business date)
+          required: true
+          description: Calendar date (IST business date)
+          name: to
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: businessUnitId
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: allowanceTypeId
+          in: query
+      responses:
+        "200":
+          description: Totals per file and warnings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllowanceBankReport"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Business unit not yours
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /allowances/bank-report/export:
+    get:
+      operationId: exportAllowanceBankReport
+      summary: Excel payment file in APW or APO format
+      description: |-
+        Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.
+
+        Roles: HR, DIRECTOR.
+      tags:
+        - Allowances
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-11-09
+            description: Allowances whose from-date is in this period (inclusive)
+          required: true
+          description: Allowances whose from-date is in this period (inclusive)
+          name: from
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-11-09
+            description: Calendar date (IST business date)
+          required: true
+          description: Calendar date (IST business date)
+          name: to
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: businessUnitId
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: allowanceTypeId
+          in: query
+        - schema:
+            type: string
+            enum:
+              - APW
+              - APO
+            description: "APW: IOB accounts (IFSC starts with IOB); APO: other banks"
+          required: true
+          description: "APW: IOB accounts (IFSC starts with IOB); APO: other banks"
+          name: format
+          in: query
+      responses:
+        "200":
+          description: Signed URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllowanceBankFile"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Business unit not yours
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: NOTHING_TO_EXPORT
           content:
             application/json:
               schema:
@@ -6129,7 +6423,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found
+          description: Division not found
           content:
             application/json:
               schema:
@@ -6405,7 +6699,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
-          description: EMPLOYEE_EXITING, EMPLOYEE_EXITED or EMPLOYEE_NOT_APPROVED
+          description: EMPLOYEE_EXITING, EMPLOYEE_EXITED, EMPLOYEE_NOT_APPROVED or JOINING_DATE_AFTER_RECORDS
           content:
             application/json:
               schema:
@@ -6457,6 +6751,53 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
           description: EMPLOYEE_HAS_HISTORY or EMPLOYEE_HAS_LOGIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /employees/{id}/joining-date-history:
+    get:
+      operationId: getJoiningDateHistory
+      summary: "Changes of the joining date: previous, new, by whom and when"
+      description: "Roles: DIRECTOR."
+      tags:
+        - Employees
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Changes, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoiningDateHistory"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Role not permitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
           content:
             application/json:
               schema:
@@ -6621,7 +6962,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Employee or depot not found / out of scope
+          description: Employee or division not found / out of scope
           content:
             application/json:
               schema:
@@ -7496,7 +7837,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found / out of scope
+          description: Division not found / out of scope
           content:
             application/json:
               schema:
@@ -7510,7 +7851,7 @@ paths:
   /vehicles/{id}:
     patch:
       operationId: updateVehicle
-      summary: Update a vehicle (status, depot, …)
+      summary: Update a vehicle (status, division, …)
       description: Any authenticated manager.
       tags:
         - Fleet
@@ -7636,7 +7977,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found / out of scope
+          description: Division not found / out of scope
           content:
             application/json:
               schema:
@@ -7776,7 +8117,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found / out of scope
+          description: Division not found / out of scope
           content:
             application/json:
               schema:
@@ -8953,6 +9294,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePerformanceMetric
+      summary: Delete a weekly metric (past weekly values are kept and still shown)
+      description: "Roles: DIRECTOR."
+      tags:
+        - Performance
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "204":
+          description: Deleted
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Role not permitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /performance/people:
     get:
       operationId: listPerformancePeople
@@ -9166,7 +9549,7 @@ paths:
   /reports/attendance:
     get:
       operationId: attendanceReport
-      summary: Attendance muster and per-employee summary (scoped by §11)
+      summary: Attendance master sheet and per-employee summary (scoped by §11)
       description: Any authenticated manager.
       tags:
         - Reports
@@ -9229,7 +9612,7 @@ paths:
           in: query
       responses:
         "200":
-          description: Muster grid + summary
+          description: Master grid + summary
           content:
             application/json:
               schema:
@@ -9255,7 +9638,7 @@ paths:
   /reports/attendance/export:
     get:
       operationId: exportAttendanceReport
-      summary: Excel (muster + summary sheets) or PDF (landscape muster) download
+      summary: Excel (master + summary sheets) or PDF (landscape master) download
       description: |-
         Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.
 
@@ -9396,7 +9779,7 @@ paths:
   /roster:
     get:
       operationId: getRoster
-      summary: "Day view of a depot: duties with crew, vehicle and route"
+      summary: "Day view of a division: duties with crew, vehicle and route"
       description: Any authenticated manager.
       tags:
         - Roster
@@ -9438,7 +9821,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found / out of scope
+          description: Division not found / out of scope
           content:
             application/json:
               schema:
@@ -9446,7 +9829,7 @@ paths:
   /roster/spares:
     get:
       operationId: getRosterSpares
-      summary: Available spares from the depot pool (documents valid, not on leave, free)
+      summary: Available spares from the division pool (documents valid, not on leave, free)
       description: Any authenticated manager.
       tags:
         - Roster
@@ -9501,7 +9884,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot or duty not found
+          description: Division or duty not found
           content:
             application/json:
               schema:
@@ -9544,7 +9927,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found
+          description: Division not found
           content:
             application/json:
               schema:
@@ -9584,7 +9967,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Depot not found
+          description: Division not found
           content:
             application/json:
               schema:
@@ -9879,7 +10262,7 @@ paths:
   /regions:
     get:
       operationId: listRegions
-      summary: Regions (geographic grouping of depots)
+      summary: Regions (geographic grouping of divisions)
       description: Any authenticated manager.
       tags:
         - Org
@@ -9999,7 +10382,7 @@ paths:
   /depots:
     get:
       operationId: listDepots
-      summary: Depots of my business units
+      summary: Divisions of my business units
       description: Any authenticated manager.
       tags:
         - Org
@@ -10020,7 +10403,7 @@ paths:
           in: query
       responses:
         "200":
-          description: Depots
+          description: Divisions
           content:
             application/json:
               schema:
@@ -10045,7 +10428,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
     post:
       operationId: createDepot
-      summary: Create a depot (in one business unit)
+      summary: Create a division (in one business unit)
       description: "Roles: DIRECTOR."
       tags:
         - Org
@@ -10097,7 +10480,7 @@ paths:
   /depots/{id}:
     patch:
       operationId: updateDepot
-      summary: Update a depot
+      summary: Update a division
       description: "Roles: DIRECTOR."
       tags:
         - Org
@@ -10149,7 +10532,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
     delete:
       operationId: archiveDepot
-      summary: Archive (soft-delete) a depot
+      summary: Archive (soft-delete) a division
       description: "Roles: DIRECTOR."
       tags:
         - Org
@@ -10793,7 +11176,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Business unit, depot or employee not found
+          description: Business unit, division or employee not found
           content:
             application/json:
               schema:

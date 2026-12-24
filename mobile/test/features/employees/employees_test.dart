@@ -118,7 +118,7 @@ void main() {
     expect(find.text('Required'), findsWidgets);
     await tester.tap(find.byKey(const Key('onboard.depot')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pune Depot (PUN) · NLS').last);
+    await tester.tap(find.text('Pune Division (PUN) · NLS').last);
     await tester.pumpAndSettle();
     // Reporting RM is required.
     await tester.tap(find.byKey(const Key('onboard.reportsTo')));
@@ -210,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('onboard.depot')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pune Depot (PUN) · NLS').last);
+    await tester.tap(find.text('Pune Division (PUN) · NLS').last);
     await tester.pumpAndSettle();
     // No reporting-manager choice: the RM adds to their own team.
     expect(find.byKey(const Key('onboard.reportsTo')), findsNothing);

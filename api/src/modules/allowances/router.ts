@@ -7,6 +7,10 @@ import { RejectReasonBody } from '../attendance/schemas.js';
 import { authUser, originOf } from '../employees/controller.js';
 import {
   AllowanceApproveBody,
+  AllowanceBankExportQuery,
+  AllowanceBankFile,
+  AllowanceBankReport,
+  AllowanceBankReportQuery,
   AllowanceCreateBody,
   AllowanceFiles,
   AllowanceItem,
@@ -22,6 +26,7 @@ import {
   BatchApproveResult,
   BatchParams,
 } from './schemas.js';
+import { bankReport, exportBankReport } from './bank-report.js';
 import * as s from './service.js';
 
 type In<B, Q, P> = RouteInput<B, Q, P>;
@@ -82,6 +87,29 @@ export const allowancesRouter = new ModuleRouter('/allowances', 'Allowances')
     query: AllowanceSummaryQuery,
     response: { status: 200, description: 'Totals', schema: AllowanceSummary },
     handler: (i: In<undefined, typeof AllowanceSummaryQuery, undefined>, req: Request) => s.monthlySummary(authUser(req), i.query),
+  })
+  .route({
+    method: 'get',
+    path: '/bank-report',
+    operationId: 'allowanceBankReport',
+    summary: 'Approved allowances split by bank (APW: IOB, APO: others), with warnings for incomplete bank details',
+    access: hr,
+    query: AllowanceBankReportQuery,
+    response: { status: 200, description: 'Totals per file and warnings', schema: AllowanceBankReport },
+    errors: { 403: 'Business unit not yours' },
+    handler: (i: In<undefined, typeof AllowanceBankReportQuery, undefined>, req: Request) => bankReport(authUser(req), i.query),
+  })
+  .route({
+    method: 'get',
+    path: '/bank-report/export',
+    operationId: 'exportAllowanceBankReport',
+    summary: 'Excel payment file in APW or APO format',
+    description: 'Generated server-side and returned as a signed URL (≤ 10 min). Every export is audit-logged.',
+    access: hr,
+    query: AllowanceBankExportQuery,
+    response: { status: 200, description: 'Signed URL', schema: AllowanceBankFile },
+    errors: { 403: 'Business unit not yours', 422: 'NOTHING_TO_EXPORT' },
+    handler: (i: In<undefined, typeof AllowanceBankExportQuery, undefined>, req: Request) => exportBankReport(authUser(req), i.query, originOf(req), contextOf(req)),
   })
   .route({
     method: 'post',

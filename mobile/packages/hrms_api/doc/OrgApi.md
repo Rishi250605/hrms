@@ -9,22 +9,22 @@ All URIs are relative to */api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**archiveDepot**](OrgApi.md#archivedepot) | **DELETE** /depots/{id} | Archive (soft-delete) a depot
+[**archiveDepot**](OrgApi.md#archivedepot) | **DELETE** /depots/{id} | Archive (soft-delete) a division
 [**createBusinessUnit**](OrgApi.md#createbusinessunit) | **POST** /business-units | Create a business unit
-[**createDepot**](OrgApi.md#createdepot) | **POST** /depots | Create a depot (in one business unit)
+[**createDepot**](OrgApi.md#createdepot) | **POST** /depots | Create a division (in one business unit)
 [**createRegion**](OrgApi.md#createregion) | **POST** /regions | Create a region
 [**listBusinessUnits**](OrgApi.md#listbusinessunits) | **GET** /business-units | My business units (the director: all)
-[**listDepots**](OrgApi.md#listdepots) | **GET** /depots | Depots of my business units
-[**listRegions**](OrgApi.md#listregions) | **GET** /regions | Regions (geographic grouping of depots)
+[**listDepots**](OrgApi.md#listdepots) | **GET** /depots | Divisions of my business units
+[**listRegions**](OrgApi.md#listregions) | **GET** /regions | Regions (geographic grouping of divisions)
 [**updateBusinessUnit**](OrgApi.md#updatebusinessunit) | **PATCH** /business-units/{id} | Rename, recode or deactivate a business unit
-[**updateDepot**](OrgApi.md#updatedepot) | **PATCH** /depots/{id} | Update a depot
+[**updateDepot**](OrgApi.md#updatedepot) | **PATCH** /depots/{id} | Update a division
 [**updateRegion**](OrgApi.md#updateregion) | **PATCH** /regions/{id} | Rename a region
 
 
 # **archiveDepot**
 > archiveDepot(id)
 
-Archive (soft-delete) a depot
+Archive (soft-delete) a division
 
 Roles: DIRECTOR.
 
@@ -109,7 +109,7 @@ Name | Type | Description  | Notes
 # **createDepot**
 > DepotItem createDepot(depotCreateBody)
 
-Create a depot (in one business unit)
+Create a division (in one business unit)
 
 Roles: DIRECTOR.
 
@@ -234,7 +234,7 @@ This endpoint does not need any parameter.
 # **listDepots**
 > DepotList listDepots(businessUnitId, regionId)
 
-Depots of my business units
+Divisions of my business units
 
 Any authenticated manager.
 
@@ -279,7 +279,7 @@ Name | Type | Description  | Notes
 # **listRegions**
 > RegionList listRegions()
 
-Regions (geographic grouping of depots)
+Regions (geographic grouping of divisions)
 
 Any authenticated manager.
 
@@ -363,7 +363,7 @@ Name | Type | Description  | Notes
 # **updateDepot**
 > DepotItem updateDepot(id, depotUpdateBody)
 
-Update a depot
+Update a division
 
 Roles: DIRECTOR.
 

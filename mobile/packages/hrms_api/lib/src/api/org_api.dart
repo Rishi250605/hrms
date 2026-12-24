@@ -28,7 +28,7 @@ class OrgApi {
 
   const OrgApi(this._dio);
 
-  /// Archive (soft-delete) a depot
+  /// Archive (soft-delete) a division
   /// Roles: DIRECTOR.
   ///
   /// Parameters:
@@ -172,7 +172,7 @@ class OrgApi {
     );
   }
 
-  /// Create a depot (in one business unit)
+  /// Create a division (in one business unit)
   /// Roles: DIRECTOR.
   ///
   /// Parameters:
@@ -431,7 +431,7 @@ class OrgApi {
     );
   }
 
-  /// Depots of my business units
+  /// Divisions of my business units
   /// Any authenticated manager.
   ///
   /// Parameters:
@@ -516,7 +516,7 @@ class OrgApi {
     );
   }
 
-  /// Regions (geographic grouping of depots)
+  /// Regions (geographic grouping of divisions)
   /// Any authenticated manager.
   ///
   /// Parameters:
@@ -690,7 +690,7 @@ class OrgApi {
     );
   }
 
-  /// Update a depot
+  /// Update a division
   /// Roles: DIRECTOR.
   ///
   /// Parameters:

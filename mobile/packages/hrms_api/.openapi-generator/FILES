@@ -3,6 +3,9 @@ analysis_options.yaml
 build.yaml
 doc/AccrualRule.md
 doc/AllowanceApproveBody.md
+doc/AllowanceBankFile.md
+doc/AllowanceBankReport.md
+doc/AllowanceBankReportWarningsInner.md
 doc/AllowanceCreateBody.md
 doc/AllowanceFiles.md
 doc/AllowanceItem.md
@@ -32,8 +35,10 @@ doc/AttendanceReportSummary.md
 doc/AttendanceSource.md
 doc/AttendanceStatus.md
 doc/AuthApi.md
+doc/BankDetailIssue.md
 doc/BankDetails.md
 doc/BankDetailsBody.md
+doc/BankFileTotals.md
 doc/BatchApproveResult.md
 doc/BulkApproveBody.md
 doc/BulkApproveResult.md
@@ -124,6 +129,8 @@ doc/HealthApi.md
 doc/HealthResponse.md
 doc/JobChangeBody.md
 doc/JobInput.md
+doc/JoiningDateHistory.md
+doc/JoiningDateHistoryItemsInner.md
 doc/LeaveApi.md
 doc/LeaveBalanceItem.md
 doc/LeaveBalanceList.md
@@ -263,6 +270,9 @@ lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/accrual_rule.dart
 lib/src/model/allowance_approve_body.dart
+lib/src/model/allowance_bank_file.dart
+lib/src/model/allowance_bank_report.dart
+lib/src/model/allowance_bank_report_warnings_inner.dart
 lib/src/model/allowance_create_body.dart
 lib/src/model/allowance_files.dart
 lib/src/model/allowance_item.dart
@@ -289,8 +299,10 @@ lib/src/model/attendance_report_rows_inner.dart
 lib/src/model/attendance_report_summary.dart
 lib/src/model/attendance_source.dart
 lib/src/model/attendance_status.dart
+lib/src/model/bank_detail_issue.dart
 lib/src/model/bank_details.dart
 lib/src/model/bank_details_body.dart
+lib/src/model/bank_file_totals.dart
 lib/src/model/batch_approve_result.dart
 lib/src/model/bulk_approve_body.dart
 lib/src/model/bulk_approve_result.dart
@@ -376,6 +388,8 @@ lib/src/model/gender.dart
 lib/src/model/health_response.dart
 lib/src/model/job_change_body.dart
 lib/src/model/job_input.dart
+lib/src/model/joining_date_history.dart
+lib/src/model/joining_date_history_items_inner.dart
 lib/src/model/leave_balance_item.dart
 lib/src/model/leave_balance_list.dart
 lib/src/model/leave_kind.dart

@@ -43,7 +43,7 @@ const toMetric = (m: MetricRow) => ({ id: m.id, code: m.code, name: m.name, unit
 const metricOrder: Prisma.PerformanceMetricOrderByWithRelationInput[] = [{ sortOrder: 'asc' }, { name: 'asc' }];
 
 export async function listMetrics() {
-  return { items: (await prisma.performanceMetric.findMany({ orderBy: metricOrder })).map(toMetric) };
+  return { items: (await prisma.performanceMetric.findMany({ where: { deletedAt: null }, orderBy: metricOrder })).map(toMetric) };
 }
 
 export async function createMetric(body: z.infer<typeof PerformanceMetricCreateBody>, ctx: RequestContext) {
@@ -58,10 +58,27 @@ export async function createMetric(body: z.infer<typeof PerformanceMetricCreateB
 export async function updateMetric(id: string, body: z.infer<typeof PerformanceMetricUpdateBody>, ctx: RequestContext) {
   return prisma.$transaction(async (tx) => {
     const before = await tx.performanceMetric.findUnique({ where: { id } });
-    if (!before) throw Errors.notFound('Metric');
+    if (!before || before.deletedAt) throw Errors.notFound('Metric');
     const after = await tx.performanceMetric.update({ where: { id }, data: body });
     await audit.record(tx, ctx, { action: 'performanceMetric.update', entityType: 'PerformanceMetric', entityId: id, before, after });
     return toMetric(after);
+  });
+}
+
+/**
+ * Soft delete: the metric leaves the list and can no longer be entered, but every weekly value stays and past
+ * weeks still show it. The suffix frees the code for a new metric.
+ */
+export async function deleteMetric(id: string, ctx: RequestContext) {
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM performance_metrics WHERE id = ${id}::uuid FOR UPDATE`;
+    const before = await tx.performanceMetric.findUnique({ where: { id } });
+    if (!before || before.deletedAt) throw Errors.notFound('Metric');
+    const after = await tx.performanceMetric.update({
+      where: { id },
+      data: { deletedAt: new Date(), isActive: false, code: `${before.code}-DEL-${id.slice(-8)}` },
+    });
+    await audit.record(tx, ctx, { action: 'performanceMetric.delete', entityType: 'PerformanceMetric', entityId: id, before, after });
   });
 }
 

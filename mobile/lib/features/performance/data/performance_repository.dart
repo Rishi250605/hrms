@@ -44,6 +44,11 @@ class PerformanceRepository {
     )).data!,
   );
 
+  /// Soft delete: past weekly values stay visible.
+  Future<void> deleteMetric(String id) => guardApi(() async {
+    await _p.deletePerformanceMetric(id: id);
+  });
+
   Future<PerformanceMetricItem> updateMetric(String id, {String? name, String? unit, bool? isActive}) => guardApi(
     () async => (await _p.updatePerformanceMetric(
       id: id,

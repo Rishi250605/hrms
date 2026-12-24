@@ -11,7 +11,7 @@ const app = createApp();
 const api = '/api/v1';
 let org: Org;
 let h: Hierarchy;
-let batta: { id: string };
+let nightHalt: { id: string };
 let food: { id: string };
 const today = todayIst();
 
@@ -19,7 +19,7 @@ beforeEach(async () => {
   await resetDb();
   org = await createOrgFixture();
   h = await createHierarchy(org);
-  batta = await prisma.allowanceType.create({ data: { code: 'BATTA', name: 'Batta' } });
+  nightHalt = await prisma.allowanceType.create({ data: { code: 'NIGHT_HALT', name: 'Night halt' } });
   food = await prisma.allowanceType.create({ data: { code: 'FOOD', name: 'Food', maxAmountPaise: 50_000 } });
 });
 
@@ -27,7 +27,7 @@ const raise = (headers: Headers, body: Record<string, unknown>) =>
   request(app)
     .post(`${api}/allowances`)
     .set(headers)
-    .send({ allowanceTypeId: batta.id, amountPaise: 30_000, fromDate: today, comment: 'Night run to Nashik', ...body });
+    .send({ allowanceTypeId: nightHalt.id, amountPaise: 30_000, fromDate: today, comment: 'Night run to Nashik', ...body });
 const list = async (who: Login, scope: string, extra = '') => {
   const res = await request(app).get(`${api}/allowances?scope=${scope}${extra}`).set(who.headers);
   return res;

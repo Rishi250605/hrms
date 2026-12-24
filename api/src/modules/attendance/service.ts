@@ -14,6 +14,7 @@ import { leaveOn } from '../leave/service.js';
 import { directorsOf, notify, userIdOfEmployee } from '../notifications/service.js';
 import { getSetting } from '../settings/service.js';
 import { personRefs } from '../users/service.js';
+import { statusText } from './shifts.js';
 import type { BulkAttendanceBody, CorrectionBody, CorrectionQuery, MarksQuery, SelfMarkBody } from './schemas.js';
 
 /**
@@ -301,7 +302,7 @@ export async function markSelf(user: AuthUser, body: z.infer<typeof SelfMarkBody
     {
       type: 'ATTENDANCE_SUBMITTED',
       title: `${LEVEL_TYPE[user.role]} attendance to approve`,
-      body: `${user.name} (${user.empCode}) · ${body.date}: ${body.status.replace(/_/g, ' ').toLowerCase()}`,
+      body: `${user.name} (${user.empCode}) · ${body.date}: ${statusText(body.status)}`,
       entityType: 'ATTENDANCE',
       entityId: mark.id,
       businessUnitId,
@@ -358,7 +359,7 @@ async function decideMark(user: AuthUser, id: string, decision: 'APPROVED' | 'RE
   await notify([await userIdOfEmployee(prisma, mark.employeeId)], {
     type: decision === 'APPROVED' ? 'ATTENDANCE_APPROVED' : 'ATTENDANCE_REJECTED',
     title: decision === 'APPROVED' ? 'Attendance approved' : 'Attendance rejected',
-    body: `${fromDbDate(mark.date)}: ${mark.status.replace(/_/g, ' ').toLowerCase()}${reason ? ` — ${reason}` : ''}`,
+    body: `${fromDbDate(mark.date)}: ${statusText(mark.status)}${reason ? ` — ${reason}` : ''}`,
     entityType: 'ATTENDANCE',
     entityId: mark.id,
     businessUnitId: mark.businessUnitId,
@@ -480,7 +481,7 @@ export async function requestCorrection(user: AuthUser, body: z.infer<typeof Cor
     {
       type: 'CORRECTION_SUBMITTED',
       title: 'Attendance correction to approve',
-      body: `${body.date}: ${current?.status ?? 'unmarked'} → ${body.status} — ${body.reason}`,
+      body: `${body.date}: ${current ? statusText(current.status) : 'unmarked'} → ${statusText(body.status)} — ${body.reason}`,
       entityType: 'CORRECTION',
       entityId: correction.id,
       businessUnitId,
@@ -534,7 +535,7 @@ async function decideCorrection(user: AuthUser, id: string, decision: 'APPROVED'
   await notify([c.raisedById], {
     type: decision === 'APPROVED' ? 'CORRECTION_APPROVED' : 'CORRECTION_REJECTED',
     title: decision === 'APPROVED' ? 'Correction approved' : 'Correction rejected',
-    body: `${fromDbDate(c.date)}: ${c.toStatus.replace(/_/g, ' ').toLowerCase()}${reason ? ` — ${reason}` : ''}`,
+    body: `${fromDbDate(c.date)}: ${statusText(c.toStatus)}${reason ? ` — ${reason}` : ''}`,
     entityType: 'CORRECTION',
     entityId: c.id,
     businessUnitId: c.businessUnitId,

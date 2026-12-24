@@ -34,7 +34,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('allowance.type')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Batta').last);
+    await tester.tap(find.text('Weekly Salary').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('allowance.amountField')), '300');
     await tester.pumpAndSettle();
@@ -59,7 +59,7 @@ void main() {
     final body = fakes.allowances.created.single;
     expect(body.beneficiaryEmployeeIds, ['e1', 'e3']);
     expect(body.amountPaise, 30000);
-    expect(body.allowanceTypeId, 'at-batta');
+    expect(body.allowanceTypeId, 'at-weekly-salary');
     expect(body.voiceNoteKey, isNull);
     expect(find.text('2 allowances sent for approval'), findsOneWidget);
   });
@@ -98,5 +98,30 @@ void main() {
     await tester.tap(find.byKey(const Key('allowance.approve')));
     await tester.pumpAndSettle();
     expect(fakes.allowances.approvals.single, ('a3', 40000, 'Only one night'));
+  });
+
+  testWidgets('HR: bank report splits APW / APO, warns about bank details and filters by type', (tester) async {
+    final fakes = Fakes(user: hrUser);
+    await pumpApp(tester, fakes);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('more.allowances')));
+    await tester.tap(find.byKey(const Key('more.allowances')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('allowances.report')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 allowances · ₹5,500.50'), findsOneWidget);
+    expect(find.text('1 person is left out: bank details incomplete'), findsOneWidget);
+    expect(find.text('Account number missing, IFSC invalid'), findsOneWidget);
+    bool enabled(String format) => tester.widget<ButtonStyleButton>(find.byKey(Key('bankReport.$format.download'), skipOffstage: false)).enabled;
+    expect(enabled('APW'), isTrue);
+    expect(enabled('APO'), isFalse); // nothing to export
+
+    await tester.tap(find.byKey(const Key('bankReport.type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weekly Salary').last);
+    await tester.pumpAndSettle();
+    expect(fakes.allowances.reportFilters.last.allowanceTypeId, 'at-weekly-salary');
   });
 }

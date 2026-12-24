@@ -90,4 +90,30 @@ void main() {
     expect(put.$2, weekStartIso(todayIso()));
     expect(put.$3, {'m-mileage': 4.2, 'm-maint': 1500});
   });
+
+  testWidgets('the director deletes a metric only after confirming', (tester) async {
+    final fakes = Fakes(user: directorUser);
+    await pumpApp(tester, fakes);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('more.performance')));
+    await tester.tap(find.byKey(const Key('more.performance')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('performance.metrics')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('metrics.add')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('metric.delete.MILEAGE')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(fakes.performance.deletedMetrics, isEmpty);
+
+    await tester.tap(find.byKey(const Key('metric.delete.MILEAGE')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('metric.deleteConfirm')));
+    await tester.pumpAndSettle();
+    expect(fakes.performance.deletedMetrics, ['m-mileage']);
+    expect(find.byKey(const Key('metric.MILEAGE')), findsNothing);
+  });
 }

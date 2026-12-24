@@ -188,6 +188,88 @@ final class EmployeeDetailFamily extends $Family
   String toString() => r'employeeDetailProvider';
 }
 
+@ProviderFor(joiningDateHistory)
+final joiningDateHistoryProvider = JoiningDateHistoryFamily._();
+
+final class JoiningDateHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<JoiningDateHistoryItemsInner>>,
+          List<JoiningDateHistoryItemsInner>,
+          FutureOr<List<JoiningDateHistoryItemsInner>>
+        >
+    with
+        $FutureModifier<List<JoiningDateHistoryItemsInner>>,
+        $FutureProvider<List<JoiningDateHistoryItemsInner>> {
+  JoiningDateHistoryProvider._({
+    required JoiningDateHistoryFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'joiningDateHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$joiningDateHistoryHash();
+
+  @override
+  String toString() {
+    return r'joiningDateHistoryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<JoiningDateHistoryItemsInner>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<JoiningDateHistoryItemsInner>> create(Ref ref) {
+    final argument = this.argument as String;
+    return joiningDateHistory(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is JoiningDateHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$joiningDateHistoryHash() =>
+    r'a6afc4ac42b37f8ffaeca4a418420858e319fed6';
+
+final class JoiningDateHistoryFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<JoiningDateHistoryItemsInner>>,
+          String
+        > {
+  JoiningDateHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'joiningDateHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  JoiningDateHistoryProvider call(String id) =>
+      JoiningDateHistoryProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'joiningDateHistoryProvider';
+}
+
 @ProviderFor(employeeDocuments)
 final employeeDocumentsProvider = EmployeeDocumentsFamily._();
 

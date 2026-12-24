@@ -163,15 +163,20 @@ async function seedDemoLeaveAndFleet(depotId: string) {
 
 /** Starter allowance types (HR edits them in the app). TODO(business): confirm the real list and per-request limits. */
 async function ensureAllowanceTypes() {
-  if ((await prisma.allowanceType.count()) > 0) return;
-  const types = [
-    { code: 'BATTA', name: 'Batta' },
+  const wanted = [
+    { code: 'WEEKLY_SALARY', name: 'Weekly Salary' },
+    { code: 'ADHOC_ADVANCE', name: 'Adhoc Advance' },
+    { code: 'WEEKLY_ADVANCE', name: 'Weekly Advance' },
     { code: 'NIGHT_HALT', name: 'Night halt' },
     { code: 'TRAVEL', name: 'Travel' },
     { code: 'FOOD', name: 'Food' },
     { code: 'FUEL', name: 'Fuel' },
     { code: 'OTHER', name: 'Other' },
   ];
+  // A migration already adds the first three, so add only what is missing (types are never deleted, only deactivated).
+  const existing = new Set((await prisma.allowanceType.findMany({ select: { code: true } })).map((t) => t.code));
+  const types = wanted.filter((t) => !existing.has(t.code));
+  if (types.length === 0) return;
   await prisma.$transaction(async (tx) => {
     await tx.allowanceType.createMany({ data: types });
     await audit.record(tx, ctx, { action: 'allowanceType.seed', entityType: 'AllowanceType', entityId: 'seed', after: types });
@@ -219,10 +224,10 @@ async function main() {
   const pw = process.env.SEED_DEMO_PASSWORD ?? 'Demo@1234';
   const west = await ensureRegion('WEST', 'West');
   const south = await ensureRegion('SOUTH', 'South');
-  const pun = await ensureDepot({ code: 'PUN', name: 'Pune Depot', regionId: west.id, businessUnitId: bu.NLS!, state: 'MH' });
-  const mum = await ensureDepot({ code: 'MUM', name: 'Mumbai Depot', regionId: west.id, businessUnitId: bu.BMS!, state: 'MH' });
-  const blr = await ensureDepot({ code: 'BLR', name: 'Bengaluru Depot', regionId: south.id, businessUnitId: bu.MOD!, state: 'KA' });
-  await ensureDepot({ code: 'HYD', name: 'Hyderabad Depot', regionId: south.id, businessUnitId: bu.AERO!, state: 'TS' });
+  const pun = await ensureDepot({ code: 'PUN', name: 'Pune Division', regionId: west.id, businessUnitId: bu.NLS!, state: 'MH' });
+  const mum = await ensureDepot({ code: 'MUM', name: 'Mumbai Division', regionId: west.id, businessUnitId: bu.BMS!, state: 'MH' });
+  const blr = await ensureDepot({ code: 'BLR', name: 'Bengaluru Division', regionId: south.id, businessUnitId: bu.MOD!, state: 'KA' });
+  await ensureDepot({ code: 'HYD', name: 'Hyderabad Division', regionId: south.id, businessUnitId: bu.AERO!, state: 'TS' });
 
   const hr = await ensurePerson({ empCode: 'NLS001', name: 'Priya Nair (HR)', phone: '+919000000002', role: 'HR', businessUnits: [bu.NLS!, bu.BMS!, bu.MOD!, bu.AERO!], primary: bu.NLS!, depotId: pun.id, reportsTo: director, designation: 'HR manager', password: pw });
   const om = await ensurePerson({ empCode: 'NLS002', name: 'Arjun Mehta (OM)', phone: '+919000000003', role: 'OPERATIONAL_MANAGER', businessUnits: [bu.NLS!, bu.BMS!], primary: bu.NLS!, depotId: pun.id, reportsTo: hr, designation: 'Operations manager', password: pw });
@@ -248,7 +253,7 @@ async function main() {
     await addDocs(id, docs);
   }
   await seedDemoLeaveAndFleet(pun.id);
-  console.log(`Demo data seeded: 4 business units, depots PUN/MUM/BLR/HYD; logins NLS001 (HR), NLS002 / MOD001 (OM), NLS003 / BMS001 / MOD002 (RM), password ${pw}`);
+  console.log(`Demo data seeded: 4 business units, divisions PUN/MUM/BLR/HYD; logins NLS001 (HR), NLS002 / MOD001 (OM), NLS003 / BMS001 / MOD002 (RM), password ${pw}`);
 }
 
 main()

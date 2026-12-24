@@ -36,6 +36,7 @@ export const create = (i: In<typeof EmployeeCreateBody, undefined, undefined>, r
 export const get = (i: In<undefined, undefined, typeof IdParams>, req: Request) => service.getEmployee(authUser(req), i.params.id);
 export const update = (i: In<typeof EmployeeUpdateBody, undefined, typeof IdParams>, req: Request) =>
   service.updateEmployee(authUser(req), i.params.id, i.body, contextOf(req));
+export const joiningDateHistory = (i: In<undefined, undefined, typeof IdParams>, req: Request) => service.joiningDateHistory(authUser(req), i.params.id);
 export const remove = async (i: In<undefined, undefined, typeof IdParams>, req: Request) => {
   await service.deleteEmployee(authUser(req), i.params.id, contextOf(req));
 };

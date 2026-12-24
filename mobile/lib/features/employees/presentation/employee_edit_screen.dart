@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hrms_api/hrms_api.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../core/format.dart';
 import '../../../core/labels.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/date_field.dart';
@@ -11,16 +12,16 @@ import '../data/employees_repository.dart';
 
 /// Edits an employee's personal and statutory details (PATCH /employees/{id}); only changed fields are sent.
 /// Regional managers edit their own drivers / loadmen (no PAN); a rejected record is resubmitted to HR on save.
-/// The director may also change the Employee ID.
-/// Job changes (depot, designation, reporting line) stay an effective-dated HR action on the profile.
+/// The director may also change the Employee ID and the joining date.
+/// Job changes (division, designation, reporting line) stay an effective-dated HR action on the profile.
 class EmployeeEditScreen extends ConsumerStatefulWidget {
-  const EmployeeEditScreen({super.key, required this.employee, required this.canSetPan, this.canEditEmpCode = false});
+  const EmployeeEditScreen({super.key, required this.employee, required this.canSetPan, this.isDirector = false});
 
   final EmployeeDetail employee;
   final bool canSetPan;
 
-  /// Only the director may change an Employee ID (the API enforces it).
-  final bool canEditEmpCode;
+  /// Only the director may change an Employee ID or a joining date (the API enforces it).
+  final bool isDirector;
 
   @override
   ConsumerState<EmployeeEditScreen> createState() => _EmployeeEditScreenState();
@@ -36,6 +37,7 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
   late final _name = TextEditingController(text: e.fullName);
   late final _phone = TextEditingController(text: _local(e.phone));
   late final _altPhone = TextEditingController(text: e.altPhone == null ? '' : _local(e.altPhone!));
+  late String _joiningDate = e.joiningDate;
   late String? _dob = e.dob;
   late Gender? _gender = e.gender;
   late EmployeeCategory _category = e.category;
@@ -66,7 +68,8 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
     final pan = _opt(_pan)?.toUpperCase();
     final empCode = _empCode.text.trim().toUpperCase();
     return EmployeeUpdateBody(
-      empCode: widget.canEditEmpCode && empCode != e.empCode.toUpperCase() ? empCode : null,
+      empCode: widget.isDirector && empCode != e.empCode.toUpperCase() ? empCode : null,
+      joiningDate: widget.isDirector && _joiningDate != e.joiningDate ? _joiningDate : null,
       fullName: _name.text.trim() == e.fullName ? null : _name.text.trim(),
       phone: phone == e.phone ? null : phone,
       altPhone: alt == e.altPhone ? null : alt,
@@ -120,7 +123,7 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (widget.canEditEmpCode) ...[
+            if (widget.isDirector) ...[
               Text(l10n.employeeStatus(e.status), style: Theme.of(context).textTheme.bodySmall),
               gap,
               TextFormField(
@@ -175,6 +178,16 @@ class _EmployeeEditScreenState extends ConsumerState<EmployeeEditScreen> {
               TextFormField(controller: _contractor, decoration: InputDecoration(labelText: l10n.contractor), validator: required),
             ],
             gap,
+            if (widget.isDirector) ...[
+              DateField(
+                key: const Key('editEmployee.joiningDate'),
+                label: l10n.joiningDate,
+                value: _joiningDate,
+                lastDate: e.exitDate == null ? null : parseIsoDate(e.exitDate!),
+                onChanged: (v) => setState(() => _joiningDate = v),
+              ),
+              gap,
+            ],
             DateField(label: l10n.dob, value: _dob, lastDate: DateTime.now(), onChanged: (v) => setState(() => _dob = v)),
             gap,
             DropdownButtonFormField<Gender>(
