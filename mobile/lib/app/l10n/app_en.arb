@@ -1190,5 +1190,13 @@
   "bankMissingAccount": "Account number missing",
   "bankInvalidAccount": "Account number invalid",
   "bankMissingIfsc": "IFSC missing",
-  "bankInvalidIfsc": "IFSC invalid"
+  "bankInvalidIfsc": "IFSC invalid",
+  "bankDetailsTitle": "Bank details",
+  "bankDetailsAdded": "Account number and IFSC added",
+  "bankDetailsAdd": "Add",
+  "bankDetailsEdit": "Edit",
+  "bankDetailsMissing": "Not added yet",
+  "ifscCode": "IFSC code",
+  "bankAccountCurrent": "Current: {masked}. Enter the full number again, even to change only the IFSC.",
+  "@bankAccountCurrent": {"placeholders": {"masked": {"type": "String"}}}
 }

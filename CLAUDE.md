@@ -215,7 +215,7 @@ Phase 2 rules are specified in PHASE-2-FEATURES.md §1–§11 and built as summa
 - An RM adds drivers / loadmen to their own team (`POST /employees`, reporting line forced to the RM): status `PENDING_APPROVAL`, HR of the BU notified (`EMPLOYEE_SUBMITTED`). HR / the director approve (→ `ACTIVE`) or reject with a reason (→ `REJECTED`; the RM edits to resubmit, or deletes). HR / the director still onboard directly (`ACTIVE`).
 - Pending / rejected people are listed (filter `status=`) but cannot be marked, rostered, given leave / allowances, paid, or alerted about documents.
 - Joining date: only the director edits it (`PATCH /employees/:id`). Not after existing attendance, leave, duties or a later job row (`409 JOINING_DATE_AFTER_RECORDS`); the first job row's start moves with it; every change is listed on the profile (director).
-- Edit details: the RM (own drivers / loadmen; not status or PAN), HR (drivers / loadmen), the director (anyone). Job changes, bank details and exits stay HR / director.
+- Edit details: the RM (own drivers / loadmen; not status or PAN), HR (drivers / loadmen), the director (anyone). Job changes, bank details and exits stay HR / director (bank details: profile → Bank details; the stored number is only shown masked, so it is typed again in full on every change).
 - Delete (`DELETE /employees/:id`, RM / HR / director): soft delete of a record added by mistake; the employee ID is freed (suffix `-DEL-…`). Refused (`409 EMPLOYEE_HAS_HISTORY`) once the person has attendance, leave, allowances, payslips or duties (exit them instead) and for logins (`EMPLOYEE_HAS_LOGIN`).
 
 ### Documents and rostering
@@ -439,3 +439,4 @@ Still open (all built as settings / `TODO(business)`, listed in docs/phase-2-sum
 - 2026-12-24 Attendance statuses `ONE_AND_HALF_SHIFT` / `DOUBLE_SHIFT`. App builds before 1.1.0 cannot read these values, so everyone must update.
 - 2026-12-24 Metrics are soft-deleted (`deletedAt`, code suffixed `-DEL-…` so it can be reused); past weeks keep showing their values.
 - 2026-12-24 The director corrects joining dates. This is the one exception to "never update a past job row": the first row's `effectiveFrom` follows the corrected date.
+- 2026-12-26 (user request) HR and the director add / edit bank account number and IFSC from the employee profile, using the existing `GET/PUT /employees/:id/bank-details` (no API change). The masked details are fetched only when the dialog opens, because every read is audited. App 1.1.1.

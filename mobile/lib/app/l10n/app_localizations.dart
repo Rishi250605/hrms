@@ -3681,6 +3681,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'IFSC invalid'**
   String get bankInvalidIfsc;
+
+  /// No description provided for @bankDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank details'**
+  String get bankDetailsTitle;
+
+  /// No description provided for @bankDetailsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number and IFSC added'**
+  String get bankDetailsAdded;
+
+  /// No description provided for @bankDetailsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bankDetailsAdd;
+
+  /// No description provided for @bankDetailsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bankDetailsEdit;
+
+  /// No description provided for @bankDetailsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added yet'**
+  String get bankDetailsMissing;
+
+  /// No description provided for @ifscCode.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC code'**
+  String get ifscCode;
+
+  /// No description provided for @bankAccountCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {masked}. Enter the full number again, even to change only the IFSC.'**
+  String bankAccountCurrent(String masked);
 }
 
 class _AppLocalizationsDelegate

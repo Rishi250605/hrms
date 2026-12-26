@@ -2082,4 +2082,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bankInvalidIfsc => 'IFSC invalid';
+
+  @override
+  String get bankDetailsTitle => 'Bank details';
+
+  @override
+  String get bankDetailsAdded => 'Account number and IFSC added';
+
+  @override
+  String get bankDetailsAdd => 'Add';
+
+  @override
+  String get bankDetailsEdit => 'Edit';
+
+  @override
+  String get bankDetailsMissing => 'Not added yet';
+
+  @override
+  String get ifscCode => 'IFSC code';
+
+  @override
+  String bankAccountCurrent(String masked) {
+    return 'Current: $masked. Enter the full number again, even to change only the IFSC.';
+  }
 }

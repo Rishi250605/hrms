@@ -111,6 +111,12 @@ class EmployeesRepository {
     await _employees.deleteEmployee(id: id);
   });
 
+  /// HR / director: masked account number and IFSC (every read is audited).
+  Future<BankDetails> bankDetails(String id) => guardApi(() async => (await _employees.getEmployeeBankDetails(id: id)).data!);
+
+  Future<BankDetails> setBankDetails(String id, BankDetailsBody body) =>
+      guardApi(() async => (await _employees.setEmployeeBankDetails(id: id, bankDetailsBody: body)).data!);
+
   /// HR / director decide an employee a regional manager added.
   Future<EmployeeDetail> approveEmployee(String id) => guardApi(() async => (await _employees.approveEmployee(id: id)).data!);
 

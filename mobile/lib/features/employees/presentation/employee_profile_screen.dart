@@ -14,6 +14,7 @@ import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../auth/domain/current_user.dart';
 import '../data/employees_repository.dart';
+import 'bank_details_dialog.dart';
 import 'document_capture_sheet.dart';
 import 'employee_edit_screen.dart';
 import 'promotion_dialogs.dart';
@@ -132,6 +133,14 @@ class _Profile extends ConsumerWidget {
         ref.invalidate(employeeDetailProvider(e.id));
         ref.invalidate(joiningDateHistoryProvider(e.id));
         ref.invalidate(employeeListProvider);
+        if (context.mounted) showMessage(context, l10n.saved);
+      }
+    }
+
+    Future<void> editBank() async {
+      final saved = await showDialog<bool>(context: context, builder: (_) => BankDetailsDialog(employee: e));
+      if (saved == true) {
+        ref.invalidate(employeeDetailProvider(e.id));
         if (context.mounted) showMessage(context, l10n.saved);
       }
     }
@@ -319,6 +328,18 @@ class _Profile extends ConsumerWidget {
             if (e.panMasked != null) _kv('PAN', e.panMasked!),
           ],
         ),
+        if (isHr || isDirector)
+          _Section(
+            title: l10n.bankDetailsTitle,
+            children: [
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.account_balance_outlined),
+                title: Text(e.hasBankDetails ? l10n.bankDetailsAdded : l10n.bankDetailsMissing),
+                trailing: TextButton(key: const Key('profile.editBank'), onPressed: editBank, child: Text(e.hasBankDetails ? l10n.bankDetailsEdit : l10n.bankDetailsAdd)),
+              ),
+            ],
+          ),
         if (isDirector) _JoiningDateHistory(employeeId: e.id),
       ],
     );

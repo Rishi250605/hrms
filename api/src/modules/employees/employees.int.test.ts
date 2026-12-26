@@ -63,6 +63,20 @@ describe('onboarding of drivers / loadmen (HR)', () => {
     expect(await prisma.auditLog.count({ where: { action: 'employee.bankDetails.read', entityId: id } })).toBe(1);
     expect((await request(app).get(`${api}/employees/${id}`).set(h.rm.headers)).body.hasBankDetails).toBe(false);
   });
+
+  it('HR and the director replace bank details; RMs and OMs cannot', async () => {
+    const id = (await request(app).post(`${api}/employees`).set(h.hr.headers).send(body())).body.id as string;
+    const put = (headers: Record<string, string>, bankAccount: string, ifsc: string) =>
+      request(app).put(`${api}/employees/${id}/bank-details`).set(headers).send({ bankAccount, ifsc });
+    expect((await put(h.rm.headers, '111122223333', 'IOBA0001234')).status).toBe(403);
+    expect((await put(h.om.headers, '111122223333', 'IOBA0001234')).status).toBe(403);
+    expect((await put(h.hr.headers, '111122223333', 'BAD')).status).toBe(400);
+    expect((await put(h.hr.headers, '111122223333', 'ioba0001234')).body).toEqual({ accountMasked: 'XXXXXXXX3333', ifsc: 'IOBA0001234' });
+    expect((await put(h.director.headers, '444455556666', 'HDFC0001234')).body).toEqual({ accountMasked: 'XXXXXXXX6666', ifsc: 'HDFC0001234' });
+    const row = await prisma.employee.findUniqueOrThrow({ where: { id } });
+    expect(row.bankAccountEncrypted).not.toContain('444455556666');
+    expect(await prisma.auditLog.count({ where: { action: 'employee.bankDetails.update', entityId: id } })).toBe(2);
+  });
 });
 
 describe('drivers / loadmen added by an RM (HR approval)', () => {

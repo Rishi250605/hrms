@@ -415,7 +415,28 @@ class FakeEmployeesRepository with Unimplemented implements EmployeesRepository 
       'rejectionReason': e['rejectionReason'],
       'role': e['role'],
       'hasLogin': e['role'] != null,
+      'hasBankDetails': bank.containsKey(id),
     });
+  }
+
+  final bank = <String, ({String account, String ifsc})>{};
+  int bankReads = 0;
+
+  BankDetails _maskedBank(String id) {
+    final b = bank[id];
+    return BankDetails(accountMasked: b == null ? null : 'XXXXXXXX${b.account.substring(b.account.length - 4)}', ifsc: b?.ifsc);
+  }
+
+  @override
+  Future<BankDetails> bankDetails(String id) async {
+    bankReads++;
+    return _maskedBank(id);
+  }
+
+  @override
+  Future<BankDetails> setBankDetails(String id, BankDetailsBody body) async {
+    bank[id] = (account: body.bankAccount, ifsc: body.ifsc);
+    return _maskedBank(id);
   }
 
   final promotions = <String, PromotionBody>{};
